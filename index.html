@@ -1,0 +1,3107 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="theme-color" content="#060b14">
+  <meta name="description" content="ISOMS — Integrated Safety & Operational Management System">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>ISOMS — Control Center</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- Leaflet.js — FREE maps, no API key -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <!-- Leaflet.js — OpenStreetMap, 100% gratis -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+  <style>
+  /* ============================================================
+     ISOMS — CSS Design System
+     Industrial Dark · Japanese Manufacturing · Modern SCADA
+  ============================================================ */
+  :root {
+    --bg-base:    #060b14;
+    --bg-surface: #0c1220;
+    --bg-card:    rgba(255,255,255,0.04);
+    --bg-glass:   rgba(0,180,255,0.05);
+    --bg-hover:   rgba(255,255,255,0.06);
+
+    --border-dim:    rgba(0,180,255,0.12);
+    --border-mid:    rgba(0,180,255,0.25);
+    --border-bright: rgba(0,212,255,0.50);
+
+    --neon-blue:  #00b4ff;
+    --neon-cyan:  #00ffe0;
+    --neon-green: #39ff14;
+    --amber:      #ffb300;
+    --red:        #ff3860;
+    --purple:     #b76cff;
+
+    --text-primary:   #e0e8ff;
+    --text-secondary: #8892aa;
+    --text-muted:     #4a5568;
+
+    --sidebar-width:    260px;
+    --sidebar-collapsed: 68px;
+    --header-height:     60px;
+
+    --transition:      all 0.2s cubic-bezier(0.4,0,0.2,1);
+    --transition-slow: all 0.4s cubic-bezier(0.4,0,0.2,1);
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+
+    --shadow-glow: 0 0 20px rgba(0,180,255,0.15);
+    --shadow-card: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #app { height: 100vh; overflow: hidden; }
+
+  /* ── LEAFLET DARK MODE FIX ── */
+  .leaflet-container {
+    background: #0c1220 !important;
+    font-family: 'Inter', sans-serif !important;
+  }
+  .leaflet-popup-content-wrapper {
+    background: #0c1220 !important;
+    border: 1px solid rgba(0,180,255,.3) !important;
+    border-radius: 10px !important;
+    color: #e0e8ff !important;
+    box-shadow: 0 8px 28px rgba(0,0,0,.5) !important;
+  }
+  .leaflet-popup-tip { background: #0c1220 !important; }
+  .leaflet-popup-content { margin: 14px 16px !important; }
+  .leaflet-popup-close-button { color: #8892aa !important; font-size: 18px !important; top: 8px !important; right: 10px !important; }
+  .leaflet-popup-close-button:hover { color: #00b4ff !important; background: none !important; }
+  .leaflet-control-zoom a {
+    background: #0c1220 !important; color: #e0e8ff !important;
+    border-color: rgba(0,180,255,.2) !important;
+  }
+  .leaflet-control-zoom a:hover { background: rgba(0,180,255,.12) !important; color: #00b4ff !important; }
+  .leaflet-control-attribution {
+    background: rgba(6,11,20,.8) !important;
+    color: #4a5568 !important; font-size: 9px !important;
+  }
+  .leaflet-control-attribution a { color: #00b4ff !important; }
+  .leaflet-tile { filter: brightness(0.75) saturate(0.6) hue-rotate(180deg) invert(0.12); }
+  .lf-popup-title { font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 700; color: #00b4ff; margin-bottom: 5px; letter-spacing: 1px; }
+  .lf-popup-row { font-size: 11px; color: #8892aa; margin-bottom: 2px; font-family: 'JetBrains Mono', monospace; }
+  .lf-popup-row span { color: #e0e8ff; }
+  .lf-badge { display: inline-block; padding: 2px 7px; border-radius: 8px; font-size: 9px; font-weight: 600; margin-top: 5px; }
+  .lf-ok      { background: rgba(57,255,20,.12);  color: #39ff14; border: 1px solid rgba(57,255,20,.25); }
+  .lf-exp     { background: rgba(255,56,96,.12);  color: #ff3860; border: 1px solid rgba(255,56,96,.3); }
+  .lf-warn    { background: rgba(255,179,0,.12);  color: #ffb300; border: 1px solid rgba(255,179,0,.3); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-dim); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-mid); }
+
+  /* ── LOADING SCREEN ── */
+  #loading-screen {
+    position: fixed; inset: 0;
+    background: var(--bg-base);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 9999;
+    transition: opacity .6s, visibility .6s;
+  }
+  #loading-screen.fade-out { opacity: 0; visibility: hidden; }
+  #loading-screen::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,180,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,180,255,.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .ls-logo {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 40px; font-weight: 700;
+    color: var(--neon-blue); letter-spacing: 10px;
+    animation: pulse-text 2s ease-in-out infinite;
+    position: relative; z-index: 1;
+  }
+  .ls-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--text-muted);
+    letter-spacing: 3px; margin-bottom: 48px;
+    position: relative; z-index: 1;
+  }
+  .ls-bar-wrap {
+    width: 300px; height: 2px;
+    background: rgba(0,180,255,.12); border-radius: 2px; overflow: hidden;
+    position: relative; z-index: 1;
+  }
+  .ls-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon-blue), var(--neon-cyan));
+    border-radius: 2px;
+    animation: ls-progress 2.2s ease-in-out forwards;
+  }
+  .ls-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--text-muted);
+    margin-top: 14px; letter-spacing: 1px;
+    position: relative; z-index: 1;
+  }
+  @keyframes ls-progress { 0%{width:0} 30%{width:40%} 65%{width:72%} 100%{width:100%} }
+  @keyframes pulse-text {
+    0%,100% { text-shadow: 0 0 20px rgba(0,180,255,.5); }
+    50%      { text-shadow: 0 0 50px rgba(0,212,255,.9), 0 0 100px rgba(0,180,255,.3); }
+  }
+
+  /* ── LOGIN SCREEN ── */
+  #login-screen {
+    height: 100vh; display: flex;
+    align-items: center; justify-content: center;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,100,200,.12) 0%, transparent 60%), var(--bg-base);
+    position: relative; overflow: hidden;
+  }
+  #login-screen.hidden { display: none; }
+  #login-screen::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,180,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,180,255,.04) 1px, transparent 1px);
+    background-size: 40px 40px; pointer-events: none;
+  }
+  .login-card {
+    width: 420px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-xl);
+    padding: 48px 40px;
+    box-shadow: var(--shadow-card), var(--shadow-glow);
+    position: relative;
+  }
+  .login-card::before {
+    content: '';
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 60%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+  }
+  .lc-icon {
+    width: 60px; height: 60px; margin: 0 auto 16px;
+    border: 2px solid var(--border-bright); border-radius: var(--radius-lg);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--neon-blue); font-size: 24px;
+    box-shadow: 0 0 24px rgba(0,180,255,.2), inset 0 0 20px rgba(0,180,255,.05);
+    animation: pulse-border 3s ease-in-out infinite;
+  }
+  @keyframes pulse-border {
+    0%,100% { box-shadow: 0 0 20px rgba(0,180,255,.2), inset 0 0 20px rgba(0,180,255,.05); }
+    50%      { box-shadow: 0 0 45px rgba(0,212,255,.4), inset 0 0 20px rgba(0,180,255,.1); }
+  }
+  .lc-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 22px; font-weight: 700;
+    color: var(--text-primary); letter-spacing: 3px;
+    text-transform: uppercase; text-align: center;
+  }
+  .lc-sub {
+    font-size: 11px; color: var(--text-secondary);
+    letter-spacing: 2px; margin: 4px 0 28px;
+    font-family: 'JetBrains Mono', monospace; text-align: center;
+  }
+  .lc-form { display: flex; flex-direction: column; gap: 14px; }
+  .input-label {
+    font-size: 10px; font-weight: 600;
+    color: var(--text-muted); letter-spacing: 1.5px;
+    text-transform: uppercase; font-family: 'JetBrains Mono', monospace;
+    display: block; margin-bottom: 5px;
+  }
+  .icon-wrap { position: relative; }
+  .icon-wrap .field { padding-left: 44px; }
+  .icon-wrap .fi {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--text-muted); font-size: 14px; pointer-events: none;
+  }
+  .field, .fselect {
+    width: 100%;
+    background: rgba(0,0,0,.4); border: 1px solid var(--border-dim);
+    border-radius: var(--radius-md); padding: 12px 16px;
+    color: var(--text-primary); font-size: 14px; font-family: inherit;
+    outline: none; transition: var(--transition);
+  }
+  .field:focus, .fselect:focus { border-color: var(--neon-blue); box-shadow: 0 0 0 3px rgba(0,180,255,.1); }
+  .field::placeholder { color: var(--text-muted); }
+  .fselect {
+    cursor: pointer; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7a99' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; background-size: 16px;
+    background-color: rgba(0,0,0,.4);
+  }
+  .fselect option { background: #0c1220; }
+  .btn-login {
+    background: linear-gradient(135deg, var(--neon-blue), #0066cc);
+    border: none; border-radius: var(--radius-md); padding: 14px;
+    color: #fff; font-size: 14px; font-weight: 600;
+    font-family: 'Rajdhani', sans-serif; letter-spacing: 2px;
+    text-transform: uppercase; cursor: pointer; margin-top: 6px;
+    transition: var(--transition); width: 100%;
+  }
+  .btn-login:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(0,180,255,.35); }
+  .divider {
+    display: flex; align-items: center; gap: 12px;
+    color: var(--text-muted); font-size: 12px;
+  }
+  .divider::before,.divider::after { content:''; flex:1; height:1px; background:var(--border-dim); }
+  .btn-google {
+    background: rgba(255,255,255,.04); border: 1px solid var(--border-dim);
+    border-radius: var(--radius-md); padding: 12px; color: var(--text-primary);
+    font-size: 14px; font-family: inherit; cursor: pointer;
+    transition: var(--transition); display: flex;
+    align-items: center; justify-content: center; gap: 10px; width: 100%;
+  }
+  .btn-google:hover { border-color: var(--border-bright); background: var(--bg-hover); }
+  .lc-footer { text-align: center; margin-top: 24px; font-size: 10px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; line-height: 1.8; }
+
+  /* ── MAIN APP LAYOUT ── */
+  #main-app { height: 100vh; display: flex; flex-direction: column; }
+  #main-app.hidden { display: none; }
+
+  /* ── HEADER ── */
+  #header {
+    height: var(--header-height);
+    background: var(--bg-surface); border-bottom: 1px solid var(--border-dim);
+    display: flex; align-items: center; padding: 0 14px; gap: 10px;
+    position: relative; z-index: 100; flex-shrink: 0;
+  }
+  .h-logo {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; cursor: pointer; margin-right: 6px;
+    background: none; border: none;
+  }
+  .h-logo-icon {
+    width: 36px; height: 36px; border: 1.5px solid var(--neon-blue);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    color: var(--neon-blue); font-size: 16px;
+    box-shadow: 0 0 14px rgba(0,180,255,.25); flex-shrink: 0;
+  }
+  .h-logo-text {
+    font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700;
+    color: var(--text-primary); letter-spacing: 2px; white-space: nowrap;
+  }
+  .h-logo-text span { color: var(--neon-blue); }
+  #btn-menu-toggle {
+    width: 36px; height: 36px; background: transparent;
+    border: 1px solid var(--border-dim); border-radius: var(--radius-sm);
+    color: var(--text-secondary); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--transition); flex-shrink: 0;
+  }
+  #btn-menu-toggle:hover { border-color: var(--border-bright); color: var(--neon-blue); }
+  .h-search {
+    flex: 1; max-width: 460px; position: relative;
+  }
+  .h-search-input {
+    width: 100%; background: rgba(0,0,0,.3); border: 1px solid var(--border-dim);
+    border-radius: 20px; padding: 8px 16px 8px 38px;
+    color: var(--text-primary); font-size: 13px; font-family: inherit;
+    outline: none; transition: var(--transition); cursor: pointer;
+  }
+  .h-search-input:focus { border-color: var(--neon-blue); box-shadow: 0 0 0 3px rgba(0,180,255,.08); }
+  .h-search-input::placeholder { color: var(--text-muted); }
+  .h-search-icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--text-muted); font-size: 13px; pointer-events: none;
+  }
+  .h-spacer { flex: 1; }
+  .h-status {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 10px; color: var(--text-secondary);
+    font-family: 'JetBrains Mono', monospace; padding: 0 8px;
+  }
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--neon-green); box-shadow: 0 0 8px var(--neon-green);
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.5} }
+  .h-clock {
+    font-family: 'JetBrains Mono', monospace; text-align: right;
+    line-height: 1.3; white-space: nowrap;
+  }
+  .h-clock .time { font-size: 16px; color: var(--neon-blue); font-weight: 500; }
+  .h-clock .date { font-size: 10px; color: var(--text-muted); }
+  .h-actions { display: flex; align-items: center; gap: 5px; }
+  .h-btn {
+    width: 34px; height: 34px; background: transparent;
+    border: 1px solid var(--border-dim); border-radius: var(--radius-sm);
+    color: var(--text-secondary); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--transition); position: relative; font-size: 13px;
+  }
+  .h-btn:hover { border-color: var(--border-bright); color: var(--neon-blue); }
+  .h-btn .badge-dot {
+    position: absolute; top: 4px; right: 4px;
+    width: 8px; height: 8px; background: var(--red); border-radius: 50%;
+    border: 2px solid var(--bg-surface); animation: blink 1.5s ease-in-out infinite;
+  }
+  .h-user {
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 10px; border: 1px solid var(--border-dim); border-radius: 20px;
+    cursor: pointer; transition: var(--transition); background: transparent;
+  }
+  .h-user:hover { border-color: var(--border-bright); }
+  .avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--neon-blue), var(--purple));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .h-user-info .name { font-size: 13px; font-weight: 500; color: var(--text-primary); white-space: nowrap; }
+  .h-user-info .role { font-size: 10px; color: var(--text-secondary); font-family: 'JetBrains Mono', monospace; }
+
+  /* ── BODY ── */
+  .app-body { flex: 1; display: flex; overflow: hidden; }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: var(--sidebar-width); background: var(--bg-surface);
+    border-right: 1px solid var(--border-dim);
+    display: flex; flex-direction: column;
+    overflow-y: auto; overflow-x: hidden; flex-shrink: 0;
+    transition: width .3s cubic-bezier(.4,0,.2,1);
+    scrollbar-width: thin; scrollbar-color: var(--border-dim) transparent;
+  }
+  #sidebar.collapsed { width: var(--sidebar-collapsed); }
+  .sb-section { padding: 6px 0; }
+  .sb-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 600;
+    color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px;
+    padding: 10px 20px 4px; white-space: nowrap; overflow: hidden;
+    transition: opacity .2s;
+  }
+  #sidebar.collapsed .sb-label { opacity: 0; }
+  .sb-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 20px; cursor: pointer; transition: var(--transition);
+    border: none; background: transparent; width: 100%; text-align: left;
+    color: var(--text-secondary); white-space: nowrap; overflow: hidden;
+    position: relative;
+  }
+  .sb-item:hover { background: rgba(0,180,255,.06); color: var(--text-primary); }
+  .sb-item.active { background: rgba(0,180,255,.1); color: var(--neon-blue); }
+  .sb-item.active::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px; background: var(--neon-blue); box-shadow: 0 0 8px var(--neon-blue);
+  }
+  .sb-icon { width: 20px; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .sb-text { font-size: 13px; font-weight: 500; flex: 1; transition: opacity .2s; }
+  #sidebar.collapsed .sb-text { opacity: 0; }
+  .sb-badge {
+    font-size: 9px; font-weight: 700; padding: 1px 6px;
+    border-radius: 10px; min-width: 18px; text-align: center;
+    background: var(--red); color: #fff; flex-shrink: 0;
+    transition: opacity .2s;
+  }
+  .sb-badge.amber { background: var(--amber); color: #000; }
+  .sb-badge.blue  { background: var(--neon-blue); color: #000; }
+  .sb-badge.live  {
+    background: rgba(57,255,20,.15); color: var(--neon-green);
+    border: 1px solid rgba(57,255,20,.3); animation: blink 2s ease-in-out infinite;
+  }
+  #sidebar.collapsed .sb-badge { opacity: 0; }
+  #sidebar.collapsed .sb-item { justify-content: center; padding: 10px; }
+
+  /* ── CONTENT ── */
+  #content {
+    flex: 1; overflow-y: auto; overflow-x: hidden;
+    background: var(--bg-base); position: relative;
+    scrollbar-width: thin; scrollbar-color: var(--border-dim) transparent;
+  }
+  .view { display: none; padding: 24px; min-height: 100%; animation: fadeSlideUp .35s ease; }
+  .view.active { display: block; }
+  @keyframes fadeSlideUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ── PAGE HEADER ── */
+  .page-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+  }
+  .page-title {
+    font-family: 'Rajdhani', sans-serif; font-size: 24px; font-weight: 700;
+    color: var(--text-primary); letter-spacing: 2px; text-transform: uppercase;
+  }
+  .page-sub {
+    font-size: 11px; color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace; margin-top: 2px;
+  }
+  .page-actions { display: flex; gap: 8px; align-items: center; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border-dim);
+    border-radius: var(--radius-lg); padding: 20px;
+    position: relative; overflow: hidden; transition: var(--transition);
+  }
+  .card:hover { border-color: var(--border-mid); }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px; gap: 8px;
+  }
+  .card-title {
+    font-family: 'Rajdhani', sans-serif; font-size: 13px; font-weight: 600;
+    color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1.5px;
+  }
+  .card-title i { margin-right: 6px; }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px; margin-bottom: 22px;
+  }
+  .kpi {
+    background: var(--bg-card); border: 1px solid var(--border-dim);
+    border-radius: var(--radius-lg); padding: 18px;
+    position: relative; overflow: hidden; transition: var(--transition);
+    cursor: default;
+  }
+  .kpi:hover { border-color: var(--border-mid); transform: translateY(-2px); }
+  .kpi::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; }
+  .kpi.blue::before   { background: var(--neon-blue);  box-shadow: 2px 0 12px rgba(0,180,255,.4); }
+  .kpi.green::before  { background: var(--neon-green); box-shadow: 2px 0 12px rgba(57,255,20,.4); }
+  .kpi.amber::before  { background: var(--amber);      box-shadow: 2px 0 12px rgba(255,179,0,.4); }
+  .kpi.red::before    { background: var(--red);        box-shadow: 2px 0 12px rgba(255,56,96,.4); }
+  .kpi.purple::before { background: var(--purple);     box-shadow: 2px 0 12px rgba(183,108,255,.4); }
+  .kpi.cyan::before   { background: var(--neon-cyan);  box-shadow: 2px 0 12px rgba(0,255,224,.4); }
+  .kpi-icon {
+    width: 38px; height: 38px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; margin-bottom: 10px;
+  }
+  .kpi.blue   .kpi-icon { background: rgba(0,180,255,.12); color: var(--neon-blue); }
+  .kpi.green  .kpi-icon { background: rgba(57,255,20,.1);  color: var(--neon-green); }
+  .kpi.amber  .kpi-icon { background: rgba(255,179,0,.12); color: var(--amber); }
+  .kpi.red    .kpi-icon { background: rgba(255,56,96,.12); color: var(--red); }
+  .kpi.purple .kpi-icon { background: rgba(183,108,255,.12); color: var(--purple); }
+  .kpi.cyan   .kpi-icon { background: rgba(0,255,224,.1);  color: var(--neon-cyan); }
+  .kpi-val {
+    font-family: 'Rajdhani', sans-serif; font-size: 30px; font-weight: 700; line-height: 1;
+    margin-bottom: 4px;
+  }
+  .kpi.blue   .kpi-val { color: var(--neon-blue); }
+  .kpi.green  .kpi-val { color: var(--neon-green); }
+  .kpi.amber  .kpi-val { color: var(--amber); }
+  .kpi.red    .kpi-val { color: var(--red); }
+  .kpi.purple .kpi-val { color: var(--purple); }
+  .kpi.cyan   .kpi-val { color: var(--neon-cyan); }
+  .kpi-label { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+  .kpi-trend {
+    position: absolute; top: 14px; right: 14px;
+    font-size: 10px; display: flex; align-items: center; gap: 2px; font-weight: 600;
+  }
+  .kpi-trend.up  { color: var(--neon-green); }
+  .kpi-trend.dn  { color: var(--red); }
+
+  /* ── GRIDS ── */
+  .g2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; }
+  .g3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+  .g4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+  .ga { display: grid; grid-template-columns: repeat(auto-fill,minmax(270px,1fr)); gap: 16px; }
+  .mb16 { margin-bottom: 16px; } .mb24 { margin-bottom: 22px; }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 12px;
+    font-size: 10px; font-weight: 600; font-family: 'JetBrains Mono', monospace;
+    white-space: nowrap;
+  }
+  .badge-online   { background: rgba(57,255,20,.12);  color: var(--neon-green); border: 1px solid rgba(57,255,20,.25); }
+  .badge-offline  { background: rgba(255,56,96,.12);  color: var(--red);        border: 1px solid rgba(255,56,96,.25); }
+  .badge-warning  { background: rgba(255,179,0,.12);  color: var(--amber);      border: 1px solid rgba(255,179,0,.25); }
+  .badge-info     { background: rgba(0,180,255,.12);  color: var(--neon-blue);  border: 1px solid rgba(0,180,255,.25); }
+  .badge-critical { background: rgba(255,56,96,.2);   color: var(--red);        border: 1px solid rgba(255,56,96,.5); animation: blink 1.4s ease infinite; }
+  .bd { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 8px 14px; border-radius: var(--radius-md); font-size: 12px;
+    font-weight: 500; font-family: inherit; cursor: pointer;
+    transition: var(--transition); display: inline-flex; align-items: center;
+    gap: 6px; border: none; text-decoration: none;
+  }
+  .btn-primary   { background: var(--neon-blue); color: #000; }
+  .btn-primary:hover { background: #00d4ff; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,180,255,.3); }
+  .btn-secondary { background: transparent; border: 1px solid var(--border-mid); color: var(--text-secondary); }
+  .btn-secondary:hover { border-color: var(--neon-blue); color: var(--neon-blue); }
+  .btn-danger    { background: rgba(255,56,96,.12); border: 1px solid rgba(255,56,96,.3); color: var(--red); }
+  .btn-danger:hover { background: rgba(255,56,96,.2); }
+  .btn-sm { padding: 5px 10px; font-size: 11px; }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; }
+  table.dt { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .dt th {
+    padding: 9px 14px; text-align: left;
+    font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 600;
+    color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px;
+    border-bottom: 1px solid var(--border-dim); white-space: nowrap;
+  }
+  .dt td { padding: 11px 14px; border-bottom: 1px solid var(--border-dim); color: var(--text-primary); vertical-align: middle; }
+  .dt tr:hover td { background: rgba(255,255,255,.02); }
+  .dt tr:last-child td { border-bottom: none; }
+
+  /* ── PROGRESS ── */
+  .prog-bar { width: 100%; height: 5px; background: rgba(255,255,255,.06); border-radius: 3px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 3px; transition: width .8s ease; }
+
+  /* ── APP LAUNCHER ── */
+  .launcher-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 14px;
+  }
+  .app-tile {
+    background: var(--bg-card); border: 1px solid var(--border-dim);
+    border-radius: var(--radius-lg); padding: 18px 14px;
+    cursor: pointer; transition: var(--transition);
+    display: flex; flex-direction: column; align-items: center;
+    gap: 9px; text-align: center; position: relative; overflow: hidden;
+  }
+  .app-tile:hover {
+    border-color: var(--border-bright); background: rgba(0,180,255,.06);
+    transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,.35);
+  }
+  .app-tile.fav::after {
+    content: '★'; position: absolute; top: 8px; right: 9px;
+    font-size: 10px; color: var(--amber);
+  }
+  .tile-icon {
+    width: 50px; height: 50px; border-radius: var(--radius-md);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; position: relative;
+  }
+  .tile-status-dot {
+    position: absolute; bottom: 4px; right: 4px;
+    width: 7px; height: 7px; border-radius: 50%;
+    border: 2px solid var(--bg-surface);
+  }
+  .tile-status-dot.online  { background: var(--neon-green); box-shadow: 0 0 6px var(--neon-green); }
+  .tile-status-dot.offline { background: var(--red); }
+  .tile-status-dot.warning { background: var(--amber); }
+  .tile-name { font-size: 12px; font-weight: 500; color: var(--text-primary); line-height: 1.3; }
+  .tile-meta { font-size: 10px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+  .tile-badge {
+    position: absolute; top: 9px; left: 9px;
+    background: var(--red); color: #fff;
+    font-size: 9px; font-weight: 700; padding: 1px 5px;
+    border-radius: 8px; min-width: 16px; text-align: center;
+  }
+
+  /* ── NOTIFICATION PANEL ── */
+  #notif-panel {
+    position: fixed; top: var(--header-height); right: 0;
+    width: 370px; height: calc(100vh - var(--header-height));
+    background: var(--bg-surface); border-left: 1px solid var(--border-dim);
+    z-index: 200; display: flex; flex-direction: column;
+    transform: translateX(100%); transition: transform .3s cubic-bezier(.4,0,.2,1);
+  }
+  #notif-panel.open { transform: translateX(0); }
+  .np-head {
+    padding: 18px 20px; border-bottom: 1px solid var(--border-dim);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .np-title {
+    font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+  }
+  .np-filters {
+    padding: 8px 16px; border-bottom: 1px solid var(--border-dim);
+    display: flex; gap: 5px;
+  }
+  .np-list { flex: 1; overflow-y: auto; }
+  .ni {
+    padding: 13px 18px; border-bottom: 1px solid var(--border-dim);
+    display: flex; gap: 11px; align-items: flex-start;
+    cursor: pointer; transition: var(--transition);
+  }
+  .ni:hover { background: rgba(255,255,255,.03); }
+  .ni.unread { background: rgba(0,180,255,.04); }
+  .ni-icon {
+    width: 34px; height: 34px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .ni-icon.critical { background: rgba(255,56,96,.15);  color: var(--red); }
+  .ni-icon.warning  { background: rgba(255,179,0,.12);  color: var(--amber); }
+  .ni-icon.info     { background: rgba(0,180,255,.12);  color: var(--neon-blue); }
+  .ni-icon.success  { background: rgba(57,255,20,.1);   color: var(--neon-green); }
+  .ni-msg  { font-size: 12px; color: var(--text-primary); line-height: 1.4; }
+  .ni-msg strong { display: block; margin-bottom: 2px; font-weight: 600; }
+  .ni-meta { font-size: 10px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; margin-top: 3px; }
+  .ni-dot  { width: 7px; height: 7px; border-radius: 50%; background: var(--neon-blue); flex-shrink: 0; margin-top: 3px; }
+
+  /* ── AI ASSISTANT ── */
+  #ai-wrap { position: fixed; bottom: 22px; right: 22px; z-index: 300; }
+  .ai-fab {
+    width: 54px; height: 54px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--neon-blue), var(--purple));
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: #fff;
+    box-shadow: 0 4px 24px rgba(0,180,255,.35);
+    transition: var(--transition);
+    animation: float 3s ease-in-out infinite;
+  }
+  .ai-fab:hover { transform: scale(1.1) !important; box-shadow: 0 8px 36px rgba(0,180,255,.5); }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+  .ai-chat {
+    position: absolute; bottom: 66px; right: 0; width: 340px;
+    background: var(--bg-surface); border: 1px solid var(--border-mid);
+    border-radius: var(--radius-xl); overflow: hidden;
+    display: none; flex-direction: column; max-height: 480px;
+    box-shadow: 0 16px 48px rgba(0,0,0,.55), var(--shadow-glow);
+  }
+  .ai-chat.open { display: flex; }
+  .ai-chat-head {
+    padding: 14px 18px;
+    background: linear-gradient(135deg, rgba(0,180,255,.12), rgba(183,108,255,.08));
+    border-bottom: 1px solid var(--border-dim);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .ai-av {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--neon-blue), var(--purple));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: #fff; flex-shrink: 0;
+  }
+  .ai-name { font-size: 13px; font-weight: 600; }
+  .ai-stat { font-size: 10px; color: var(--neon-green); font-family: 'JetBrains Mono', monospace; }
+  .ai-msgs {
+    flex: 1; overflow-y: auto; padding: 14px 14px 6px;
+    display: flex; flex-direction: column; gap: 10px; min-height: 180px;
+  }
+  .ai-msg {
+    max-width: 88%; padding: 9px 13px; border-radius: 12px;
+    font-size: 13px; line-height: 1.5;
+  }
+  .ai-msg.bot {
+    background: rgba(0,180,255,.1); border: 1px solid var(--border-dim);
+    align-self: flex-start; border-radius: 4px 12px 12px 12px;
+    color: var(--text-primary);
+  }
+  .ai-msg.user {
+    background: var(--neon-blue); color: #000; font-weight: 500;
+    align-self: flex-end; border-radius: 12px 4px 12px 12px;
+  }
+  .ai-quick { padding: 6px 14px; border-top: 1px solid var(--border-dim); display: flex; gap: 5px; flex-wrap: wrap; }
+  .ai-input-area {
+    padding: 10px 14px; border-top: 1px solid var(--border-dim);
+    display: flex; gap: 7px; align-items: center;
+  }
+  .ai-input {
+    flex: 1; background: rgba(0,0,0,.3); border: 1px solid var(--border-dim);
+    border-radius: 20px; padding: 8px 14px; color: var(--text-primary);
+    font-size: 13px; font-family: inherit; outline: none; transition: var(--transition);
+  }
+  .ai-input:focus { border-color: var(--neon-blue); }
+  .ai-send {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--neon-blue); border: none; color: #000;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; transition: var(--transition); flex-shrink: 0;
+  }
+  .ai-send:hover { background: #00d4ff; transform: scale(1.05); }
+
+  /* ── SEARCH OVERLAY ── */
+  #search-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.82); backdrop-filter: blur(8px);
+    z-index: 500; display: none; align-items: flex-start;
+    justify-content: center; padding-top: 100px;
+  }
+  #search-overlay.open { display: flex; }
+  .search-modal {
+    width: 600px; background: var(--bg-surface);
+    border: 1px solid var(--border-mid); border-radius: var(--radius-xl);
+    overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,.65);
+  }
+  .s-input-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 15px 20px; border-bottom: 1px solid var(--border-dim);
+  }
+  .s-input-row i { color: var(--neon-blue); font-size: 18px; }
+  .s-input {
+    flex: 1; background: transparent; border: none;
+    color: var(--text-primary); font-size: 17px;
+    font-family: inherit; outline: none;
+  }
+  .s-input::placeholder { color: var(--text-muted); }
+  .s-results { max-height: 400px; overflow-y: auto; }
+  .s-group {
+    padding: 8px 20px 3px;
+    font-size: 9px; font-family: 'JetBrains Mono', monospace;
+    color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px;
+  }
+  .s-item {
+    display: flex; align-items: center; gap: 11px;
+    padding: 10px 20px; cursor: pointer; transition: var(--transition);
+  }
+  .s-item:hover { background: rgba(0,180,255,.08); }
+  .s-icon {
+    width: 34px; height: 34px; border-radius: var(--radius-sm);
+    background: var(--bg-glass); border: 1px solid var(--border-dim);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .s-name { font-size: 13px; color: var(--text-primary); }
+  .s-desc { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+  .s-footer {
+    padding: 10px 20px; border-top: 1px solid var(--border-dim);
+    display: flex; gap: 14px; font-size: 10px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;
+  }
+  .kbd {
+    background: rgba(255,255,255,.08); border: 1px solid var(--border-dim);
+    border-radius: 4px; padding: 1px 5px; font-size: 10px;
+  }
+
+  /* ── USER DROPDOWN ── */
+  #user-dd {
+    position: fixed; top: calc(var(--header-height) + 4px); right: 14px;
+    background: var(--bg-surface); border: 1px solid var(--border-mid);
+    border-radius: var(--radius-lg); padding: 6px 0; min-width: 220px;
+    z-index: 400; box-shadow: 0 8px 32px rgba(0,0,0,.45); display: none;
+  }
+  #user-dd.open { display: block; }
+  .dd-head { padding: 12px 16px; border-bottom: 1px solid var(--border-dim); margin-bottom: 4px; }
+  .dd-name { font-size: 14px; font-weight: 600; }
+  .dd-email { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+  .dd-item {
+    display: flex; align-items: center; gap: 10px; padding: 9px 16px;
+    cursor: pointer; transition: var(--transition); color: var(--text-secondary);
+    font-size: 13px; border: none; background: transparent; width: 100%; text-align: left;
+  }
+  .dd-item:hover { background: rgba(255,255,255,.04); color: var(--text-primary); }
+  .dd-item.danger { color: var(--red); }
+  .dd-item.danger:hover { background: rgba(255,56,96,.08); }
+  .dd-divider { height: 1px; background: var(--border-dim); margin: 4px 0; }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex; gap: 3px; background: rgba(0,0,0,.3);
+    border-radius: var(--radius-md); padding: 4px; width: fit-content;
+    margin-bottom: 18px; flex-wrap: wrap;
+  }
+  .tab {
+    padding: 7px 14px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 500;
+    cursor: pointer; transition: var(--transition); color: var(--text-muted);
+    border: none; background: transparent; font-family: 'Rajdhani', sans-serif; letter-spacing: 1px;
+  }
+  .tab.active { background: var(--neon-blue); color: #000; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* ── TOGGLE SWITCH ── */
+  .tgl { position: relative; display: inline-block; width: 42px; height: 22px; cursor: pointer; flex-shrink: 0; }
+  .tgl input { opacity: 0; width: 0; height: 0; }
+  .tgl-s {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(255,255,255,.1); border: 1px solid var(--border-dim);
+    border-radius: 11px; transition: var(--transition);
+  }
+  .tgl-s::before {
+    content: ''; position: absolute; width: 14px; height: 14px;
+    left: 3px; top: 3px; background: var(--text-muted);
+    border-radius: 50%; transition: var(--transition);
+  }
+  .tgl input:checked + .tgl-s { background: rgba(0,180,255,.2); border-color: var(--neon-blue); }
+  .tgl input:checked + .tgl-s::before { transform: translateX(20px); background: var(--neon-blue); }
+
+  /* ── LIVE INDICATOR ── */
+  .live-dot {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10px; color: var(--neon-green); font-family: 'JetBrains Mono', monospace;
+    animation: blink 2s ease-in-out infinite;
+  }
+  .live-dot::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--neon-green); box-shadow: 0 0 6px var(--neon-green);
+  }
+
+  /* ── TOAST ── */
+  .isoms-toast {
+    position: fixed; bottom: 82px; right: 22px; z-index: 9999;
+    background: var(--bg-surface);
+    border-radius: var(--radius-md); padding: 12px 18px;
+    font-size: 13px; box-shadow: 0 8px 28px rgba(0,0,0,.45);
+    display: flex; align-items: center; max-width: 350px;
+    animation: fadeSlideUp .3s ease; transition: opacity .3s;
+  }
+
+  /* ── UTILITY WIDGET ── */
+  .util-widget {
+    background: rgba(0,0,0,.2); border: 1px solid var(--border-dim);
+    border-radius: var(--radius-md); padding: 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .util-widget .uw-top { display: flex; align-items: center; gap: 8px; }
+  .uw-val { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700; }
+  .uw-unit { font-size: 10px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+  .uw-pct { font-size: 9px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+
+  /* ── GAUGE SVG ── */
+  .gauge-wrap { display: flex; flex-direction: column; align-items: center; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    #sidebar {
+      position: fixed; top: var(--header-height); left: 0; bottom: 0;
+      z-index: 150; transform: translateX(-100%);
+      transition: transform .3s ease; width: var(--sidebar-width) !important;
+    }
+    #sidebar.mob-open { transform: translateX(0); }
+    .g2,.g3,.g4 { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    #notif-panel { width: 100%; }
+    .search-modal { width: 94%; }
+    .ai-chat { width: 300px; }
+    .h-logo-text { display: none; }
+    .h-status { display: none; }
+  }
+  @media (max-width: 480px) {
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .launcher-grid { grid-template-columns: repeat(2,1fr); }
+  }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     LOADING SCREEN
+============================================================ -->
+<div id="loading-screen">
+  <div class="ls-logo">ISOMS</div>
+  <div class="ls-sub">// INTEGRATED SAFETY & OPERATIONAL MANAGEMENT SYSTEM</div>
+  <div class="ls-bar-wrap"><div class="ls-bar"></div></div>
+  <div class="ls-status" id="ls-status">Initializing...</div>
+</div>
+
+<!-- ============================================================
+     LOGIN SCREEN
+============================================================ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="lc-icon"><i class="fas fa-shield-halved"></i></div>
+    <div class="lc-title">ISOMS</div>
+    <div class="lc-sub">// CONTROL CENTER v2.0</div>
+    <div class="lc-form">
+      <div>
+        <label class="input-label">Username / Email</label>
+        <div class="icon-wrap">
+          <i class="fas fa-user fi"></i>
+          <input id="li-email" class="field" type="text" placeholder="user@company.co.id" value="admin@isoms.co.id">
+        </div>
+      </div>
+      <div>
+        <label class="input-label">Password</label>
+        <div class="icon-wrap">
+          <i class="fas fa-lock fi"></i>
+          <input id="li-pass" class="field" type="password" placeholder="••••••••" value="admin123">
+        </div>
+      </div>
+      <div>
+        <label class="input-label">Access Role</label>
+        <select id="li-role" class="fselect">
+          <option value="superadmin">Super Admin</option>
+          <option value="hse_manager">HSE Manager</option>
+          <option value="supervisor">Supervisor</option>
+          <option value="staff">Staff</option>
+          <option value="guest">Guest</option>
+        </select>
+      </div>
+      <button class="btn-login" onclick="App.auth.login()">
+        <i class="fas fa-sign-in-alt" style="margin-right:8px;"></i>AKSES SISTEM
+      </button>
+      <div class="divider">atau</div>
+      <button class="btn-google" onclick="App.auth.loginGoogle()">
+        <span style="color:#4285f4;font-weight:800;font-size:16px;">G</span>
+        Masuk dengan Google Account
+      </button>
+    </div>
+    <div class="lc-footer">
+      © 2025 ISOMS Enterprise Platform<br>
+      <span style="color:var(--red);"><i class="fas fa-lock" style="font-size:8px;"></i> RESTRICTED ACCESS — AUTHORIZED PERSONNEL ONLY</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MAIN APP
+============================================================ -->
+<div id="main-app" class="hidden">
+
+  <!-- HEADER -->
+  <header id="header">
+    <button id="btn-menu-toggle" onclick="App.sidebar.toggle()"><i class="fas fa-bars"></i></button>
+
+    <button class="h-logo" onclick="App.nav.goto('dashboard')">
+      <div class="h-logo-icon"><i class="fas fa-shield-halved"></i></div>
+      <div class="h-logo-text"><span>ISO</span>MS</div>
+    </button>
+
+    <div class="h-search">
+      <i class="fas fa-search h-search-icon"></i>
+      <input class="h-search-input" readonly placeholder="Cari aplikasi, aset, laporan… (⌘K)" onfocus="App.search.open()">
+    </div>
+
+    <div class="h-spacer"></div>
+
+    <div class="h-status"><div class="status-dot"></div><span>ONLINE</span></div>
+
+    <div class="h-clock">
+      <div class="time" id="h-time">00:00:00</div>
+      <div class="date" id="h-date">—</div>
+    </div>
+
+    <div class="h-actions">
+      <button class="h-btn" onclick="App.ui.fullscreen()" title="Fullscreen"><i class="fas fa-expand"></i></button>
+      <button class="h-btn" id="btn-notif" onclick="App.notif.togglePanel()" title="Notifications">
+        <i class="fas fa-bell"></i>
+        <span class="badge-dot" id="notif-dot" style="display:none;"></span>
+      </button>
+      <button class="h-user" onclick="App.ui.toggleDD()" id="btn-user">
+        <div class="avatar" id="h-av">AD</div>
+        <div class="h-user-info">
+          <div class="name" id="h-uname">Administrator</div>
+          <div class="role" id="h-urole">Super Admin</div>
+        </div>
+        <i class="fas fa-chevron-down" style="font-size:9px;color:var(--text-muted);margin-left:4px;"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- APP BODY -->
+  <div class="app-body">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar">
+
+      <div class="sb-section">
+        <div class="sb-label">Main</div>
+        <button class="sb-item active" data-view="dashboard" onclick="App.nav.goto('dashboard')">
+          <span class="sb-icon"><i class="fas fa-home"></i></span>
+          <span class="sb-text">Dashboard</span>
+        </button>
+        <button class="sb-item" data-view="launcher" onclick="App.nav.goto('launcher')">
+          <span class="sb-icon"><i class="fas fa-th-large"></i></span>
+          <span class="sb-text">App Launcher</span>
+        </button>
+        <button class="sb-item" data-view="monitoring" onclick="App.nav.goto('monitoring')">
+          <span class="sb-icon"><i class="fas fa-chart-line"></i></span>
+          <span class="sb-text">Monitoring</span>
+          <span class="sb-badge live">LIVE</span>
+        </button>
+      </div>
+
+      <div class="sb-section">
+        <div class="sb-label">Safety & Health</div>
+        <button class="sb-item" data-view="safety" onclick="App.nav.goto('safety')">
+          <span class="sb-icon"><i class="fas fa-hard-hat"></i></span>
+          <span class="sb-text">Safety (K3)</span>
+        </button>
+        <button class="sb-item" data-view="emergency" onclick="App.nav.goto('emergency')">
+          <span class="sb-icon"><i class="fas fa-exclamation-triangle"></i></span>
+          <span class="sb-text">Emergency</span>
+          <span class="sb-badge">!</span>
+        </button>
+        <button class="sb-item" data-view="incident" onclick="App.nav.goto('incident')">
+          <span class="sb-icon"><i class="fas fa-file-medical-alt"></i></span>
+          <span class="sb-text">Incident Report</span>
+          <span class="sb-badge amber" id="sb-incident-count">3</span>
+        </button>
+        <button class="sb-item" data-view="inspection" onclick="App.nav.goto('inspection')">
+          <span class="sb-icon"><i class="fas fa-clipboard-check"></i></span>
+          <span class="sb-text">QR Inspection</span>
+        </button>
+        <button class="sb-item" data-view="permit" onclick="App.nav.goto('permit')">
+          <span class="sb-icon"><i class="fas fa-file-signature"></i></span>
+          <span class="sb-text">Permit to Work</span>
+          <span class="sb-badge blue" id="sb-ptw-count">23</span>
+        </button>
+      </div>
+
+      <div class="sb-section">
+        <div class="sb-label">Environment</div>
+        <button class="sb-item" data-view="waste" onclick="App.nav.goto('waste')">
+          <span class="sb-icon"><i class="fas fa-recycle"></i></span>
+          <span class="sb-text">Waste Monitor</span>
+        </button>
+        <button class="sb-item" data-view="emission" onclick="App.nav.goto('emission')">
+          <span class="sb-icon"><i class="fas fa-smog"></i></span>
+          <span class="sb-text">Emission</span>
+        </button>
+        <button class="sb-item" data-view="wwtp" onclick="App.nav.goto('wwtp')">
+          <span class="sb-icon"><i class="fas fa-water"></i></span>
+          <span class="sb-text">WWTP / IPAL</span>
+        </button>
+      </div>
+
+      <div class="sb-section">
+        <div class="sb-label">Assets & Utility</div>
+        <button class="sb-item" data-view="utility" onclick="App.nav.goto('utility')">
+          <span class="sb-icon"><i class="fas fa-bolt"></i></span>
+          <span class="sb-text">Utility</span>
+        </button>
+        <button class="sb-item" data-view="asset" onclick="App.nav.goto('asset')">
+          <span class="sb-icon"><i class="fas fa-boxes"></i></span>
+          <span class="sb-text">Asset Management</span>
+        </button>
+        <button class="sb-item" data-view="chemical" onclick="App.nav.goto('chemical')">
+          <span class="sb-icon"><i class="fas fa-flask"></i></span>
+          <span class="sb-text">Chemical B3</span>
+        </button>
+        <button class="sb-item" data-view="fire" onclick="App.nav.goto('fire')">
+          <span class="sb-icon"><i class="fas fa-fire-extinguisher"></i></span>
+          <span class="sb-text">Fire System</span>
+        </button>
+      </div>
+
+      <div class="sb-section">
+        <div class="sb-label">People</div>
+        <button class="sb-item" data-view="training" onclick="App.nav.goto('training')">
+          <span class="sb-icon"><i class="fas fa-graduation-cap"></i></span>
+          <span class="sb-text">Training</span>
+        </button>
+        <button class="sb-item" data-view="induction" onclick="App.nav.goto('induction')">
+          <span class="sb-icon"><i class="fas fa-user-check"></i></span>
+          <span class="sb-text">Safety Induction</span>
+        </button>
+        <button class="sb-item" data-view="audit" onclick="App.nav.goto('audit')">
+          <span class="sb-icon"><i class="fas fa-search-plus"></i></span>
+          <span class="sb-text">Audit</span>
+        </button>
+      </div>
+
+      <div class="sb-section">
+        <div class="sb-label">System</div>
+        <button class="sb-item" data-view="maps" onclick="App.nav.goto('maps')">
+          <span class="sb-icon"><i class="fas fa-map-marked-alt"></i></span>
+          <span class="sb-text">GIS Maps</span>
+        </button>
+        <button class="sb-item" data-view="reports" onclick="App.nav.goto('reports')">
+          <span class="sb-icon"><i class="fas fa-chart-bar"></i></span>
+          <span class="sb-text">Reports</span>
+        </button>
+        <button class="sb-item" data-view="notif-page" onclick="App.nav.goto('notif-page')">
+          <span class="sb-icon"><i class="fas fa-bell"></i></span>
+          <span class="sb-text">Notifications</span>
+          <span class="sb-badge" id="sb-notif-count">7</span>
+        </button>
+        <button class="sb-item" data-view="admin" onclick="App.nav.goto('admin')" id="sb-admin">
+          <span class="sb-icon"><i class="fas fa-user-cog"></i></span>
+          <span class="sb-text">Admin Panel</span>
+        </button>
+        <button class="sb-item" data-view="settings" onclick="App.nav.goto('settings')">
+          <span class="sb-icon"><i class="fas fa-cog"></i></span>
+          <span class="sb-text">Settings</span>
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <main id="content">
+
+      <!-- ==============================
+           VIEW: DASHBOARD
+      ============================== -->
+      <div id="view-dashboard" class="view active">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Control Center</div>
+            <div class="page-sub">// Real-time operational overview — <span id="db-last-update" style="color:var(--neon-blue);">Updated just now</span></div>
+          </div>
+          <div class="page-actions">
+            <span class="live-dot">LIVE DATA</span>
+            <button class="btn btn-secondary btn-sm" onclick="App.dashboard.refresh()" style="margin-left:8px;"><i class="fas fa-sync-alt"></i> Refresh</button>
+          </div>
+        </div>
+
+        <!-- KPI -->
+        <div class="kpi-grid">
+          <div class="kpi blue">
+            <div class="kpi-trend up"><i class="fas fa-arrow-up"></i> 12%</div>
+            <div class="kpi-icon"><i class="fas fa-calendar-check"></i></div>
+            <div class="kpi-val" id="kpi-safe">247</div>
+            <div class="kpi-label">Safe Working Days</div>
+          </div>
+          <div class="kpi red">
+            <div class="kpi-trend dn"><i class="fas fa-arrow-down"></i> -2</div>
+            <div class="kpi-icon"><i class="fas fa-exclamation-circle"></i></div>
+            <div class="kpi-val" id="kpi-inc">3</div>
+            <div class="kpi-label">Incidents This Month</div>
+          </div>
+          <div class="kpi amber">
+            <div class="kpi-icon"><i class="fas fa-eye-slash"></i></div>
+            <div class="kpi-val" id="kpi-nm">12</div>
+            <div class="kpi-label">Near Miss Reports</div>
+          </div>
+          <div class="kpi green">
+            <div class="kpi-trend up"><i class="fas fa-arrow-up"></i> 4%</div>
+            <div class="kpi-icon"><i class="fas fa-graduation-cap"></i></div>
+            <div class="kpi-val" id="kpi-train">94%</div>
+            <div class="kpi-label">Training Compliance</div>
+          </div>
+          <div class="kpi purple">
+            <div class="kpi-icon"><i class="fas fa-fire-extinguisher"></i></div>
+            <div class="kpi-val" id="kpi-apar">8</div>
+            <div class="kpi-label">APAR Expired</div>
+          </div>
+          <div class="kpi cyan">
+            <div class="kpi-icon"><i class="fas fa-tachometer-alt"></i></div>
+            <div class="kpi-val" id="kpi-ready">87%</div>
+            <div class="kpi-label">Emergency Readiness</div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="g2 mb24">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-chart-area" style="color:var(--neon-blue);"></i>Incident Trend 6 Bulan</div>
+              <span class="badge badge-info">Monthly</span>
+            </div>
+            <canvas id="ch-trend" height="200"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-chart-pie" style="color:var(--purple);"></i>Safety Category</div>
+              <span class="badge badge-info">YTD</span>
+            </div>
+            <canvas id="ch-cat" height="200"></canvas>
+          </div>
+        </div>
+
+        <!-- Utility Status -->
+        <div class="card mb24">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-bolt" style="color:var(--amber);"></i>Utility Status — Real Time</div>
+            <span class="live-dot">LIVE</span>
+          </div>
+          <div id="util-grid" class="g4"></div>
+        </div>
+
+        <!-- Alerts + Activities -->
+        <div class="g2 mb24">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-bell" style="color:var(--red);"></i>Active Alerts</div>
+              <span class="badge badge-critical"><span class="bd"></span>7 Critical</span>
+            </div>
+            <div id="alerts-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-stream" style="color:var(--neon-cyan);"></i>Recent Activities</div>
+            </div>
+            <div id="activity-list"></div>
+          </div>
+        </div>
+
+        <!-- Quick Launch -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-rocket" style="color:var(--neon-blue);"></i>Quick Launch — Favorit</div>
+            <button class="btn btn-secondary btn-sm" onclick="App.nav.goto('launcher')">Semua App <i class="fas fa-arrow-right"></i></button>
+          </div>
+          <div class="launcher-grid" id="quick-launch"></div>
+        </div>
+      </div>
+
+      <!-- ==============================
+           VIEW: APP LAUNCHER
+      ============================== -->
+      <div id="view-launcher" class="view">
+        <div class="page-header">
+          <div>
+            <div class="page-title">App Launcher</div>
+            <div class="page-sub">// Seluruh aplikasi terintegrasi dalam satu portal</div>
+          </div>
+          <div class="page-actions">
+            <input class="h-search-input" style="width:220px;" placeholder="Cari aplikasi..." oninput="App.launcher.filter(this.value)">
+          </div>
+        </div>
+        <div class="tabs" id="launch-cat-tabs">
+          <button class="tab active" onclick="App.launcher.cat('all',this)">Semua</button>
+          <button class="tab" onclick="App.launcher.cat('safety',this)">Safety</button>
+          <button class="tab" onclick="App.launcher.cat('environment',this)">Environment</button>
+          <button class="tab" onclick="App.launcher.cat('utility',this)">Utility</button>
+          <button class="tab" onclick="App.launcher.cat('asset',this)">Asset</button>
+          <button class="tab" onclick="App.launcher.cat('training',this)">People</button>
+          <button class="tab" onclick="App.launcher.cat('system',this)">System</button>
+        </div>
+        <div class="launcher-grid" id="full-launcher"></div>
+      </div>
+
+      <!-- ==============================
+           VIEW: MONITORING
+      ============================== -->
+      <div id="view-monitoring" class="view">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Real-Time Monitoring</div>
+            <div class="page-sub">// Live operational metrics & sensor data</div>
+          </div>
+          <span class="live-dot">STREAMING LIVE</span>
+        </div>
+
+        <!-- Gauges -->
+        <div class="g4 mb24" id="gauge-grid"></div>
+
+        <!-- Live Chart -->
+        <div class="card mb24">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-wave-square" style="color:var(--neon-cyan);"></i>Live Sensor Stream</div>
+            <span class="live-dot">LIVE</span>
+          </div>
+          <canvas id="ch-live" height="140"></canvas>
+        </div>
+
+        <!-- Status Panels -->
+        <div class="g3 mb24">
+          <div class="card">
+            <div class="card-header"><div class="card-title">APAR Status</div><span class="badge badge-warning">8 Expired</span></div>
+            <div id="mon-apar"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Hydrant Network</div><span class="badge badge-online"><span class="bd"></span>All OK</span></div>
+            <div id="mon-hydrant"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Utility Readings</div><span class="badge badge-info">Live</span></div>
+            <div id="mon-utility"></div>
+          </div>
+        </div>
+
+        <!-- Env Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-leaf" style="color:var(--neon-green);"></i>Environment Parameters</div>
+            <span class="badge badge-info">24h</span>
+          </div>
+          <canvas id="ch-env" height="140"></canvas>
+        </div>
+      </div>
+
+      <!-- ==============================
+           VIEW: SAFETY
+      ============================== -->
+      <div id="view-safety" class="view">
+        <div class="page-header">
+          <div><div class="page-title">Safety Dashboard</div><div class="page-sub">// Keselamatan & Kesehatan Kerja (K3)</div></div>
+        </div>
+        <div class="kpi-grid mb24">
+          <div class="kpi blue"><div class="kpi-icon"><i class="fas fa-calendar-check"></i></div><div class="kpi-val">247</div><div class="kpi-label">Safe Days</div></div>
+          <div class="kpi green"><div class="kpi-icon"><i class="fas fa-clipboard-check"></i></div><div class="kpi-val">94%</div><div class="kpi-label">Compliance Rate</div></div>
+          <div class="kpi amber"><div class="kpi-icon"><i class="fas fa-file-signature"></i></div><div class="kpi-val">23</div><div class="kpi-label">Open PTW</div></div>
+          <div class="kpi red"><div class="kpi-icon"><i class="fas fa-ambulance"></i></div><div class="kpi-val">3</div><div class="kpi-label">Incidents</div></div>
+          <div class="kpi purple"><div class="kpi-icon"><i class="fas fa-search"></i></div><div class="kpi-val">32</div><div class="kpi-label">Audit Findings</div></div>
+          <div class="kpi cyan"><div class="kpi-icon"><i class="fas fa-fire-extinguisher"></i></div><div class="kpi-val">48</div><div class="kpi-label">APAR Units</div></div>
+        </div>
+        <div class="g2 mb24">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Safety Patrol Minggu Ini</div></div>
+            <canvas id="ch-patrol" height="200"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Audit Findings Breakdown</div></div>
+            <canvas id="ch-audit" height="200"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Daftar APAR</div>
+            <button class="btn btn-secondary btn-sm"><i class="fas fa-download"></i> Export</button>
+          </div>
+          <div class="table-wrap">
+            <table class="dt">
+              <thead><tr><th>ID APAR</th><th>Lokasi</th><th>Tipe</th><th>Kapasitas</th><th>Expired</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody id="apar-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==============================
+           VIEW: EMERGENCY
+      ============================== -->
+      <div id="view-emergency" class="view">
+        <div class="page-header">
+          <div><div class="page-title" style="color:var(--red);">Emergency Control</div></div>
+        </div>
+        <div class="card mb24" style="border-color:rgba(255,56,96,.3);text-align:center;padding:48px;">
+          <i class="fas fa-exclamation-triangle" style="font-size:52px;color:var(--red);display:block;margin-bottom:20px;"></i>
+          <div style="font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;color:var(--red);margin-bottom:10px;">EMERGENCY RESPONSE CENTER</div>
+          <p style="color:var(--text-secondary);font-size:14px;margin-bottom:28px;">Pusat koordinasi emergency — Aktifkan hanya saat kondisi darurat nyata</p>
+          <button class="btn btn-danger" style="font-size:15px;padding:14px 36px;border-radius:10px;font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:2px;" onclick="App.emergency.activate()">
+            <i class="fas fa-siren-on"></i> AKTIVASI EMERGENCY
+          </button>
+        </div>
+        <div class="g3">
+          <div class="card" style="border-color:rgba(255,56,96,.2);">
+            <div class="card-title" style="margin-bottom:12px;color:var(--red);">Muster Points</div>
+            <div id="em-muster"></div>
+          </div>
+          <div class="card" style="border-color:rgba(255,56,96,.2);">
+            <div class="card-title" style="margin-bottom:12px;color:var(--red);">Emergency Contacts</div>
+            <div id="em-contacts"></div>
+          </div>
+          <div class="card" style="border-color:rgba(255,56,96,.2);">
+            <div class="card-title" style="margin-bottom:12px;color:var(--red);">Response Team Status</div>
+            <div id="em-team"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==============================
+           VIEW: INCIDENT
+      ============================== -->
+      <div id="view-incident" class="view">
+        <div class="page-header">
+          <div><div class="page-title">Incident Reporting</div><div class="page-sub">// Pelaporan & Investigasi Insiden</div></div>
+          <button class="btn btn-primary" onclick="App.showToast('Form laporan insiden baru', 'info')"><i class="fas fa-plus"></i> Laporan Baru</button>
+        </div>
+        <div class="g3 mb24">
+          <div class="kpi red"><div class="kpi-icon"><i class="fas fa-ambulance"></i></div><div class="kpi-val">3</div><div class="kpi-label">Incident Bulan Ini</div></div>
+          <div class="kpi amber"><div class="kpi-icon"><i class="fas fa-eye-slash"></i></div><div class="kpi-val">12</div><div class="kpi-label">Near Miss</div></div>
+          <div class="kpi blue"><div class="kpi-icon"><i class="fas fa-tasks"></i></div><div class="kpi-val">8</div><div class="kpi-label">Open Action Items</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Daftar Incident</div></div>
+          <div class="table-wrap">
+            <table class="dt">
+              <thead><tr><th>No</th><th>Tanggal</th><th>Lokasi</th><th>Kategori</th><th>Korban</th><th>Status</th><th>PIC</th></tr></thead>
+              <tbody id="incident-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==============================
+           VIEW: MAPS
+      ============================== -->
+      <div id="view-maps" class="view">
+        <div class="page-header">
+          <div>
+            <div class="page-title">GIS Control Center</div>
+            <div class="page-sub">// OpenStreetMap — 100% gratis, tanpa API key</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="badge badge-online" style="font-size:9px;"><span class="bd"></span>OpenStreetMap</span>
+            <span class="badge badge-info" style="font-size:9px;">Leaflet.js</span>
+            <span class="badge badge-online" style="font-size:9px;">FREE</span>
+          </div>
+        </div>
+
+        <!-- Layer Toggle Buttons -->
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;" id="map-layer-btns">
+          <button class="btn btn-primary btn-sm" onclick="App.maps.showLayer('all',this)"><i class="fas fa-layer-group"></i> Semua</button>
+          <button class="btn btn-secondary btn-sm" onclick="App.maps.showLayer('apar',this)"><i class="fas fa-fire-extinguisher"></i> APAR</button>
+          <button class="btn btn-secondary btn-sm" onclick="App.maps.showLayer('hydrant',this)"><i class="fas fa-tint"></i> Hydrant</button>
+          <button class="btn btn-secondary btn-sm" onclick="App.maps.showLayer('chemical',this)"><i class="fas fa-flask"></i> B3 Storage</button>
+          <button class="btn btn-secondary btn-sm" onclick="App.maps.showLayer('muster',this)"><i class="fas fa-people-arrows"></i> Muster Point</button>
+          <button class="btn btn-secondary btn-sm" onclick="App.maps.showLayer('route',this)"><i class="fas fa-route"></i> Emergency Route</button>
+          <div style="flex:1;"></div>
+          <button class="btn btn-secondary btn-sm" onclick="App.maps.locate()"><i class="fas fa-crosshairs"></i> Lokasi Saya</button>
+          <button class="btn btn-secondary btn-sm" onclick="App.maps.resetView()"><i class="fas fa-compress"></i> Reset View</button>
+        </div>
+
+        <!-- Leaflet Map Container -->
+        <div style="position:relative;margin-bottom:16px;">
+          <div id="leaflet-map" style="width:100%;height:460px;border-radius:var(--radius-lg);border:1px solid var(--border-dim);overflow:hidden;z-index:1;"></div>
+          <!-- Map overlay info -->
+          <div style="position:absolute;top:12px;right:12px;z-index:400;display:flex;flex-direction:column;gap:6px;" id="map-overlay-stats">
+            <div style="background:rgba(6,11,20,.88);border:1px solid var(--border-mid);border-radius:8px;padding:10px 14px;backdrop-filter:blur(8px);">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-muted);margin-bottom:6px;">ASSET SUMMARY</div>
+              <div id="map-stat-apar"    style="display:flex;align-items:center;gap:7px;font-size:11px;margin-bottom:3px;"><span style="width:8px;height:8px;border-radius:50%;background:#ff3860;flex-shrink:0;"></span><span>APAR</span><strong style="margin-left:auto;color:#ff3860;">48</strong></div>
+              <div id="map-stat-hydrant" style="display:flex;align-items:center;gap:7px;font-size:11px;margin-bottom:3px;"><span style="width:8px;height:8px;border-radius:50%;background:#00b4ff;flex-shrink:0;"></span><span>Hydrant</span><strong style="margin-left:auto;color:#00b4ff;">24</strong></div>
+              <div id="map-stat-chem"    style="display:flex;align-items:center;gap:7px;font-size:11px;margin-bottom:3px;"><span style="width:8px;height:8px;border-radius:50%;background:#b76cff;flex-shrink:0;"></span><span>B3 Storage</span><strong style="margin-left:auto;color:#b76cff;">12</strong></div>
+              <div id="map-stat-muster"  style="display:flex;align-items:center;gap:7px;font-size:11px;"><span style="width:8px;height:8px;border-radius:50%;background:#39ff14;flex-shrink:0;"></span><span>Muster Point</span><strong style="margin-left:auto;color:#39ff14;">8</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom cards -->
+        <div class="g3">
+          <div class="card"><div class="card-title" style="margin-bottom:12px;"><i class="fas fa-boxes" style="color:var(--neon-blue);margin-right:6px;"></i>Asset Summary</div><div id="map-assets"></div></div>
+          <div class="card"><div class="card-title" style="margin-bottom:12px;"><i class="fas fa-route" style="color:var(--neon-green);margin-right:6px;"></i>Emergency Routes</div><div id="map-routes"></div></div>
+          <div class="card"><div class="card-title" style="margin-bottom:12px;"><i class="fas fa-map-marker-alt" style="color:var(--amber);margin-right:6px;"></i>Zone Status</div><div id="map-zones"></div></div>
+        </div>
+      </div>
+
+      <!-- ==============================
+           VIEW: NOTIFICATIONS PAGE
+      ============================== -->
+      <div id="view-notif-page" class="view">
+        <div class="page-header">
+          <div><div class="page-title">Notification Center</div><div class="page-sub">// Pusat informasi & peringatan sistem</div></div>
+          <button class="btn btn-secondary btn-sm" onclick="App.notif.markAllRead()"><i class="fas fa-check-double"></i> Mark All Read</button>
+        </div>
+        <div class="tabs">
+          <button class="tab active" onclick="App.notif.filterPage('all',this)">All</button>
+          <button class="tab" onclick="App.notif.filterPage('critical',this)">Critical</button>
+          <button class="tab" onclick="App.notif.filterPage('warning',this)">Warning</button>
+          <button class="tab" onclick="App.notif.filterPage('info',this)">Info</button>
+          <button class="tab" onclick="App.notif.filterPage('success',this)">Success</button>
+        </div>
+        <div class="card"><div id="notif-page-list"></div></div>
+      </div>
+
+      <!-- ==============================
+           VIEW: ADMIN
+      ============================== -->
+      <div id="view-admin" class="view">
+        <div class="page-header">
+          <div><div class="page-title">Admin Panel</div><div class="page-sub">// System administration & configuration</div></div>
+        </div>
+        <div class="tabs">
+          <button class="tab active" onclick="App.admin.tab('users',this)">Users</button>
+          <button class="tab" onclick="App.admin.tab('apps',this)">Applications</button>
+          <button class="tab" onclick="App.admin.tab('logs',this)">Audit Log</button>
+          <button class="tab" onclick="App.admin.tab('stats',this)">Statistics</button>
+          <button class="tab" onclick="App.admin.tab('config',this)">Config</button>
+        </div>
+
+        <div class="tab-pane active" id="ap-users">
+          <div class="card">
+            <div class="card-header"><div class="card-title">User Management</div><button class="btn btn-primary btn-sm" onclick="App.showToast('Form tambah user (modal)','info')"><i class="fas fa-plus"></i> Add User</button></div>
+            <div class="table-wrap"><table class="dt"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th><th>Last Login</th><th>Actions</th></tr></thead><tbody id="users-tbody"></tbody></table></div>
+          </div>
+        </div>
+        <div class="tab-pane" id="ap-apps">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Application Registry</div><button class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Register App</button></div>
+            <div class="table-wrap"><table class="dt"><thead><tr><th>App</th><th>URL</th><th>Category</th><th>Status</th><th>Active Users</th><th>Actions</th></tr></thead><tbody id="apps-tbody"></tbody></table></div>
+          </div>
+        </div>
+        <div class="tab-pane" id="ap-logs">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Audit Trail</div><button class="btn btn-secondary btn-sm"><i class="fas fa-download"></i> Export</button></div>
+            <div class="table-wrap"><table class="dt"><thead><tr><th>Timestamp</th><th>User</th><th>Action</th><th>Module</th><th>IP Address</th><th>Status</th></tr></thead><tbody id="log-tbody"></tbody></table></div>
+          </div>
+        </div>
+        <div class="tab-pane" id="ap-stats">
+          <div class="g2">
+            <div class="card"><div class="card-title" style="margin-bottom:14px;">Login Activity (7 Days)</div><canvas id="ch-login" height="200"></canvas></div>
+            <div class="card"><div class="card-title" style="margin-bottom:14px;">Module Usage</div><canvas id="ch-usage" height="200"></canvas></div>
+          </div>
+        </div>
+        <div class="tab-pane" id="ap-config">
+
+          <!-- ── PETUNJUK ── -->
+          <div style="background:rgba(0,180,255,.07);border:1px solid rgba(0,180,255,.2);border-radius:12px;padding:16px 20px;margin-bottom:18px;display:flex;gap:12px;align-items:flex-start;">
+            <i class="fas fa-circle-info" style="color:var(--neon-blue);font-size:18px;flex-shrink:0;margin-top:1px;"></i>
+            <div>
+              <div style="font-weight:600;font-size:13px;margin-bottom:4px;">Cara Menghubungkan Aplikasi</div>
+              <div style="font-size:12px;color:var(--text-secondary);line-height:1.7;">
+                Cukup <strong style="color:var(--neon-blue);">paste URL</strong> aplikasi Anda di kolom masing-masing lalu klik
+                <strong style="color:var(--neon-blue);">Simpan Semua URL</strong>.
+                Setelah disimpan, klik tile di App Launcher akan langsung membuka aplikasi tersebut di tab baru.
+                Tidak perlu koding apapun di aplikasi lama Anda.
+              </div>
+            </div>
+          </div>
+
+          <!-- ── URL MANAGER ── -->
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header" style="margin-bottom:0;">
+              <div class="card-title"><i class="fas fa-link" style="color:var(--neon-blue);"></i> URL Aplikasi</div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-secondary btn-sm" onclick="App.admin.urlLoad()"><i class="fas fa-rotate-left"></i> Reset</button>
+                <button class="btn btn-primary btn-sm" onclick="App.admin.urlSave()"><i class="fas fa-save"></i> Simpan Semua URL</button>
+              </div>
+            </div>
+
+            <div style="margin-top:14px;display:flex;flex-direction:column;gap:2px;" id="url-manager-list"></div>
+          </div>
+
+          <!-- ── API & SYSTEM ── -->
+          <div class="g2">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:14px;">Konfigurasi Sistem</div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div>
+                  <label class="input-label">GAS ISOMS Backend URL</label>
+                  <input class="field" id="cfg-gas" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:11px;font-family:'JetBrains Mono',monospace;">
+                  <div style="font-size:10px;color:var(--text-muted);margin-top:4px;">Opsional — hanya jika ingin sync data ke Google Sheets</div>
+                </div>
+                <button class="btn btn-primary" onclick="App.admin.saveConfig()"><i class="fas fa-save"></i> Simpan Config</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:14px;">Backup & Ekspor</div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <button class="btn btn-primary" onclick="App.admin.backup()"><i class="fas fa-database"></i> Backup Sekarang</button>
+                <button class="btn btn-secondary" onclick="App.admin.exportUrls()"><i class="fas fa-file-export"></i> Export URL Config (JSON)</button>
+                <button class="btn btn-secondary" onclick="App.admin.importUrls()"><i class="fas fa-file-import"></i> Import URL Config (JSON)</button>
+                <button class="btn btn-danger" onclick="App.admin.resetConfirm()"><i class="fas fa-trash"></i> Reset Semua URL</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==============================
+           VIEW: REPORTS
+      ============================== -->
+      <div id="view-reports" class="view">
+        <div class="page-header">
+          <div><div class="page-title">Reports</div><div class="page-sub">// Pusat pelaporan & analitik</div></div>
+        </div>
+        <div class="g2 mb24">
+          <div class="card"><div class="card-header"><div class="card-title">Safety Performance Index</div></div><canvas id="ch-spi" height="220"></canvas></div>
+          <div class="card"><div class="card-header"><div class="card-title">Environmental Compliance</div></div><canvas id="ch-env-c" height="220"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Generate Report</div></div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+            <div style="flex:1;min-width:160px;">
+              <label class="input-label">Report Type</label>
+              <select class="fselect" id="rpt-type">
+                <option>Monthly Safety Report</option>
+                <option>Incident Investigation</option>
+                <option>Environmental Report</option>
+                <option>Training Compliance</option>
+                <option>Asset Inspection</option>
+                <option>Chemical B3 Report</option>
+                <option>WWTP Performance</option>
+                <option>Annual HSE Review</option>
+              </select>
+            </div>
+            <div style="flex:1;min-width:140px;">
+              <label class="input-label">Periode</label>
+              <input class="field" type="month" value="2025-01">
+            </div>
+            <div style="flex:1;min-width:120px;">
+              <label class="input-label">Format</label>
+              <select class="fselect"><option>PDF</option><option>Excel</option><option>CSV</option><option>JSON</option></select>
+            </div>
+            <button class="btn btn-primary" onclick="App.reports.gen()"><i class="fas fa-file-pdf"></i> Generate</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==============================
+           VIEW: SETTINGS
+      ============================== -->
+      <div id="view-settings" class="view">
+        <div class="page-header"><div><div class="page-title">Settings</div><div class="page-sub">// Konfigurasi sistem & preferensi</div></div></div>
+        <div class="g2">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:18px;">Display</div>
+            <div style="display:flex;flex-direction:column;gap:14px;" id="disp-settings"></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:18px;">Notifications</div>
+            <div style="display:flex;flex-direction:column;gap:14px;" id="notif-settings"></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:18px;">Security</div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div><label class="input-label">Session Timeout</label><select class="fselect"><option>15 menit</option><option selected>30 menit</option><option>60 menit</option></select></div>
+              <button class="btn btn-secondary" onclick="App.showToast('Change password form','info')"><i class="fas fa-key"></i> Change Password</button>
+              <button class="btn btn-secondary"><i class="fas fa-shield-alt"></i> Enable 2FA</button>
+              <button class="btn btn-danger" onclick="App.showToast('Semua sesi lain telah diakhiri','warning')"><i class="fas fa-sign-out-alt"></i> Logout All Devices</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:18px;">System Information</div>
+            <div id="sys-info"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Generic placeholder views -->
+      <div id="view-inspection" class="view"><div class="page-header"><div class="page-title">QR Inspection</div></div><div class="card" style="text-align:center;padding:48px;"><i class="fas fa-qrcode" style="font-size:52px;color:var(--border-mid);display:block;margin-bottom:16px;"></i><div style="color:var(--text-secondary);">QR Code Inspection Module — Connect GAS API to activate</div></div></div>
+      <div id="view-permit" class="view"><div class="page-header"><div class="page-title">Permit to Work</div></div><div class="card" style="text-align:center;padding:48px;"><i class="fas fa-file-signature" style="font-size:52px;color:var(--border-mid);display:block;margin-bottom:16px;"></i><div style="color:var(--text-secondary);">Permit to Work Management — 23 PTW Active</div></div></div>
+      <div id="view-waste" class="view"><div class="page-header"><div class="page-title">Waste Monitoring</div></div><div class="card" style="text-align:center;padding:48px;"><i class="fas fa-recycle" style="font-size:52px;color:var(--border-mid);display:block;margin-bottom:16px;"></i><div style="color:var(--text-secondary);">Waste Management & Monitoring System</div></div></div>
+      <div id="view-emission" class="view"><div class="page-header"><div class="page-title">Emission Monitoring</div></div><div class="card" style="text-align:center;padding:48px;"><i class="fas fa-smog" style="font-size:52px;color:var(--border-mid);display:block;margin-bottom:16px;"></i><div style="color:var(--text-secondary);">Air Emission Control System</div></div></div>
+      <div id="view-wwtp" class="view"><div class="page-header"><div class="page-title">WWTP / IPAL SLO</div></div><div class="card" style="text-align:center;padding:48px;"><i class="fas fa-water" style="font-size:52px;color:var(--border-mid);display:block;margin-bottom:16px;"></i><div style="color:var(--text-secondary);">Waste Water Treatment Plant Monitoring</div></div></div>
+      <div id="view-utility" class="view"><div class="page-header"><div class="page-title">Utility Monitoring</div></div><div class="card" style="text-align:center;padding:48px;"><i class="fas fa-bolt" style="font-size:52px;color:var(--border-mid);display:block;margin-bottom:16px;"></i><div style="color:var(--text-secondary);">Utility Systems Dashboard — Listrik, Air, Boiler, Generator</div></div></div>
+      <div id="view-asset" class="view"><div class="page-header"><div class="page-title">Asset Management</div></div><div class="card" style="text-align:center;padding:48px;"><i class="fas fa-boxes" style="font-size:52px;color:var(--border-mid);display:block;margin-bottom:16px;"></i><div style="color:var(--text-secondary);">Asset Registry & Management System</div></div></div>
+      <div id="view-chemical" class="view"><div class="page-header"><div class="page-title">Chemical B3</div></div><div class="card" style="text-align:center;padding:48px;"><i class="fas fa-flask" style="font-size:52px;color:var(--border-mid);display:block;margin-bottom:16px;"></i><div style="color:var(--text-secondary);">Hazardous Chemical (B3) Management System</div></div></div>
+      <div id="view-fire" class="view"><div class="page-header"><div class="page-title">Fire System</div></div><div class="card" style="text-align:center;padding:48px;"><i class="fas fa-fire-extinguisher" style="font-size:52px;color:var(--border-mid);display:block;margin-bottom:16px;"></i><div style="color:var(--text-secondary);">Fire Detection & Suppression Monitoring</div></div></div>
+      <div id="view-training" class="view"><div class="page-header"><div class="page-title">Training Management</div></div><div class="card" style="text-align:center;padding:48px;"><i class="fas fa-graduation-cap" style="font-size:52px;color:var(--border-mid);display:block;margin-bottom:16px;"></i><div style="color:var(--text-secondary);">Training & Competency Management System — 94% Compliance</div></div></div>
+      <div id="view-induction" class="view"><div class="page-header"><div class="page-title">Safety Induction</div></div><div class="card" style="text-align:center;padding:48px;"><i class="fas fa-user-check" style="font-size:52px;color:var(--border-mid);display:block;margin-bottom:16px;"></i><div style="color:var(--text-secondary);">Safety Induction & Orientation System</div></div></div>
+      <div id="view-audit" class="view"><div class="page-header"><div class="page-title">Audit Management</div></div><div class="card" style="text-align:center;padding:48px;"><i class="fas fa-search-plus" style="font-size:52px;color:var(--border-mid);display:block;margin-bottom:16px;"></i><div style="color:var(--text-secondary);">Internal Audit & Corrective Action Management</div></div></div>
+
+    </main><!-- /content -->
+  </div><!-- /app-body -->
+
+  <!-- NOTIFICATION PANEL -->
+  <div id="notif-panel">
+    <div class="np-head">
+      <div class="np-title">Notifications</div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-secondary btn-sm" onclick="App.notif.markAllRead()">Mark all read</button>
+        <button class="h-btn" onclick="App.notif.togglePanel()" style="width:28px;height:28px;"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+    <div class="np-filters">
+      <button class="tab active" style="padding:4px 10px;font-size:10px;" onclick="App.notif.filterPanel('all',this)">All</button>
+      <button class="tab" style="padding:4px 10px;font-size:10px;" onclick="App.notif.filterPanel('critical',this)">Critical</button>
+      <button class="tab" style="padding:4px 10px;font-size:10px;" onclick="App.notif.filterPanel('warning',this)">Warning</button>
+      <button class="tab" style="padding:4px 10px;font-size:10px;" onclick="App.notif.filterPanel('info',this)">Info</button>
+    </div>
+    <div class="np-list" id="np-list"></div>
+  </div>
+
+  <!-- USER DROPDOWN -->
+  <div id="user-dd">
+    <div class="dd-head">
+      <div class="dd-name" id="dd-name">Administrator</div>
+      <div class="dd-email" id="dd-email">admin@isoms.co.id</div>
+      <span class="badge badge-info" id="dd-role" style="margin-top:6px;">Super Admin</span>
+    </div>
+    <button class="dd-item" onclick="App.nav.goto('settings');App.ui.closeDD()"><i class="fas fa-user-circle"></i> Profile & Settings</button>
+    <button class="dd-item" onclick="App.showToast('Help center coming soon','info');App.ui.closeDD()"><i class="fas fa-question-circle"></i> Help & Support</button>
+    <button class="dd-item" onclick="App.showToast('Keyboard shortcuts: ⌘K search, ESC close','info');App.ui.closeDD()"><i class="fas fa-keyboard"></i> Shortcuts</button>
+    <div class="dd-divider"></div>
+    <button class="dd-item danger" onclick="App.auth.logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+  </div>
+
+</div><!-- /main-app -->
+
+<!-- AI ASSISTANT -->
+<div id="ai-wrap">
+  <div class="ai-chat" id="ai-chat">
+    <div class="ai-chat-head">
+      <div class="ai-av"><i class="fas fa-robot"></i></div>
+      <div>
+        <div class="ai-name">ISOMS AI Assistant</div>
+        <div class="ai-stat">● Online — Ready</div>
+      </div>
+      <button onclick="App.ai.toggle()" style="margin-left:auto;background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="ai-msgs" id="ai-msgs">
+      <div class="ai-msg bot">Halo! Saya <strong>ISOMS AI Assistant</strong>. Saya bisa membantu navigasi sistem, mencari informasi aset, memberikan rekomendasi safety, atau menjawab pertanyaan operasional. 🛡️</div>
+    </div>
+    <div class="ai-quick" id="ai-quick">
+      <button class="btn btn-secondary btn-sm" onclick="App.ai.quick('Status APAR terbaru?')">APAR</button>
+      <button class="btn btn-secondary btn-sm" onclick="App.ai.quick('Ada incident hari ini?')">Incident</button>
+      <button class="btn btn-secondary btn-sm" onclick="App.ai.quick('Status utility sekarang?')">Utility</button>
+      <button class="btn btn-secondary btn-sm" onclick="App.ai.quick('Training compliance?')">Training</button>
+    </div>
+    <div class="ai-input-area">
+      <input class="ai-input" id="ai-inp" placeholder="Tanya sesuatu..." onkeydown="if(event.key==='Enter')App.ai.send()">
+      <button class="ai-send" onclick="App.ai.send()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+  <button class="ai-fab" onclick="App.ai.toggle()" title="ISOMS AI Assistant"><i class="fas fa-robot"></i></button>
+</div>
+
+<!-- SEARCH OVERLAY -->
+<div id="search-overlay" onclick="if(event.target===this)App.search.close()">
+  <div class="search-modal">
+    <div class="s-input-row">
+      <i class="fas fa-search"></i>
+      <input class="s-input" id="s-input" placeholder="Cari aplikasi, aset, laporan, user..." oninput="App.search.query(this.value)">
+      <button class="btn btn-secondary btn-sm" onclick="App.search.close()">ESC</button>
+    </div>
+    <div class="s-results" id="s-results"></div>
+    <div class="s-footer">
+      <span><span class="kbd">↑↓</span> Navigate</span>
+      <span><span class="kbd">↵</span> Open</span>
+      <span><span class="kbd">ESC</span> Close</span>
+      <span><span class="kbd">⌘K</span> Search</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     JAVASCRIPT — ISOMS APPLICATION ENGINE
+============================================================ -->
+<script>
+'use strict';
+
+/* ============================================================
+   ISOMS App Controller
+   Single namespace, modular architecture, zero dependencies
+============================================================ */
+const App = (() => {
+
+  /* ──────────────────────────────────────────
+     CONFIGURATION
+  ────────────────────────────────────────── */
+  const CFG = {
+    GAS_URL:    '',   // Set your GAS Web App URL — wajib diisi
+    VERSION:    '2.0.0',
+    TIMEOUT_MS: 30 * 60 * 1000, // 30 min session
+    REFRESH_MS: 30000,
+    // ── URL setiap aplikasi child ──────────────────────────────────
+    // Isi dengan URL deploy masing-masing aplikasi Anda.
+    // Bisa diisi di sini atau lewat Admin → Config → App URLs.
+    // Format: 'app-id': 'https://url-aplikasi-anda.com'
+    APP_URLS: {
+      'apar':      '',  // Contoh: 'https://USERNAME.github.io/app-apar/'
+      'p3k':       '',
+      'chemical':  '',
+      'emergency': '',
+      'patrol':    '',
+      'incident':  '',
+      'ptw':       '',
+      'qr':        '',
+      'audit':     '',
+      'induction': '',
+      'training':  '',
+      'utility':   '',
+      'generator': '',
+      'waste':     '',
+      'emission':  '',
+      'wwtp':      '',
+      'gis':       '',
+      'nav':       '',
+      'asset':     '',
+      'fire':      '',
+      'hydrant':   '',
+    },
+    CHART_C: {
+      blue: '#00b4ff', cyan: '#00ffe0', green: '#39ff14',
+      amber: '#ffb300', red: '#ff3860', purple: '#b76cff',
+      grid: 'rgba(255,255,255,0.06)', text: '#6b7a99',
+    },
+  };
+
+  /* ──────────────────────────────────────────
+     STATE
+  ────────────────────────────────────────── */
+  const S = {
+    user: null, view: 'dashboard',
+    sidebarCol: false, notifOpen: false,
+    searchOpen: false, aiOpen: false, ddOpen: false,
+    notifs: [], charts: {},
+    liveTimer: null, sessionTimer: null,
+    liveData: { labels:[], s1:[], s2:[], s3:[] },
+  };
+
+  /* ──────────────────────────────────────────
+     SEED DATA
+  ────────────────────────────────────────── */
+  const DB = {
+    users: [
+      { id:1, name:'Ahmad Fauzi',    email:'a.fauzi@company.co.id',   role:'Super Admin',  dept:'IT',         status:'active',   last:'2025-01-15 08:30', av:'AF' },
+      { id:2, name:'Budi Santoso',   email:'b.santoso@company.co.id', role:'HSE Manager',  dept:'HSE',        status:'active',   last:'2025-01-15 07:45', av:'BS' },
+      { id:3, name:'Citra Dewi',     email:'c.dewi@company.co.id',    role:'Supervisor',   dept:'Operations', status:'active',   last:'2025-01-14 16:22', av:'CD' },
+      { id:4, name:'Deni Prasetyo',  email:'d.prasetyo@company.co.id',role:'Staff',        dept:'Maintenance',status:'active',   last:'2025-01-14 09:11', av:'DP' },
+      { id:5, name:'Eka Putri',      email:'e.putri@company.co.id',   role:'Staff',        dept:'HSE',        status:'inactive', last:'2025-01-10 11:00', av:'EP' },
+      { id:6, name:'Fajar Nugroho',  email:'f.nugroho@company.co.id', role:'Supervisor',   dept:'Production', status:'active',   last:'2025-01-15 06:55', av:'FN' },
+    ],
+    apps: [
+      // ── URL diisi dengan deploy URL masing-masing aplikasi ──
+      // Launcher akan otomatis menambahkan ?isoms_token=TOKEN saat membuka app
+      { id:'apar',     name:'Dashboard APAR',       cat:'safety',      icon:'fas fa-fire-extinguisher', color:'#ff3860', status:'online',  users:12, badge:8,  last:'2 min ago',  fav:true,  url:'' },
+      { id:'p3k',      name:'Dashboard P3K',         cat:'safety',      icon:'fas fa-first-aid',         color:'#ff3860', status:'online',  users:5,  badge:0,  last:'5 min ago',  fav:false, url:'' },
+      { id:'chemical', name:'Chemical B3',           cat:'safety',      icon:'fas fa-flask',             color:'#b76cff', status:'online',  users:8,  badge:2,  last:'1 min ago',  fav:true,  url:'' },
+      { id:'emergency',name:'Emergency Control',     cat:'safety',      icon:'fas fa-exclamation-triangle',color:'#ff3860',status:'online', users:3,  badge:1,  last:'Just now',   fav:true,  url:'' },
+      { id:'patrol',   name:'Safety Patrol',         cat:'safety',      icon:'fas fa-route',             color:'#00b4ff', status:'online',  users:15, badge:0,  last:'10 min ago', fav:false, url:'' },
+      { id:'incident', name:'Incident Report',       cat:'safety',      icon:'fas fa-file-medical-alt',  color:'#ffb300', status:'online',  users:6,  badge:3,  last:'3 min ago',  fav:true,  url:'' },
+      { id:'ptw',      name:'Permit to Work',        cat:'safety',      icon:'fas fa-file-signature',    color:'#00b4ff', status:'online',  users:9,  badge:5,  last:'4 min ago',  fav:true,  url:'' },
+      { id:'qr',       name:'QR Inspection',         cat:'safety',      icon:'fas fa-qrcode',            color:'#00ffe0', status:'online',  users:11, badge:4,  last:'6 min ago',  fav:true,  url:'' },
+      { id:'audit',    name:'Audit Dashboard',       cat:'safety',      icon:'fas fa-search-plus',       color:'#ffb300', status:'warning', users:6,  badge:2,  last:'20 min ago', fav:false, url:'' },
+      { id:'induction',name:'Safety Induction',      cat:'training',    icon:'fas fa-user-check',        color:'#39ff14', status:'online',  users:7,  badge:0,  last:'30 min ago', fav:false, url:'' },
+      { id:'training', name:'Training System',       cat:'training',    icon:'fas fa-graduation-cap',    color:'#b76cff', status:'online',  users:18, badge:0,  last:'1 hour ago', fav:false, url:'' },
+      { id:'utility',  name:'Utility Monitor',       cat:'utility',     icon:'fas fa-bolt',              color:'#ffb300', status:'online',  users:4,  badge:0,  last:'Just now',   fav:false, url:'' },
+      { id:'generator',name:'Generator Monitor',     cat:'utility',     icon:'fas fa-cogs',              color:'#ffb300', status:'online',  users:2,  badge:0,  last:'1 min ago',  fav:false, url:'' },
+      { id:'waste',    name:'Waste Monitor',         cat:'environment', icon:'fas fa-recycle',           color:'#39ff14', status:'online',  users:3,  badge:0,  last:'15 min ago', fav:false, url:'' },
+      { id:'emission', name:'Emission Monitor',      cat:'environment', icon:'fas fa-smog',              color:'#00ffe0', status:'online',  users:2,  badge:1,  last:'8 min ago',  fav:false, url:'' },
+      { id:'wwtp',     name:'SLO IPAL / WWTP',       cat:'environment', icon:'fas fa-water',             color:'#00b4ff', status:'online',  users:2,  badge:0,  last:'Just now',   fav:false, url:'' },
+      { id:'gis',      name:'GIS Mapping',           cat:'system',      icon:'fas fa-map-marked-alt',    color:'#39ff14', status:'online',  users:5,  badge:0,  last:'2 min ago',  fav:false, url:'' },
+      { id:'nav',      name:'Navigation',            cat:'system',      icon:'fas fa-compass',           color:'#00ffe0', status:'online',  users:3,  badge:0,  last:'5 min ago',  fav:false, url:'' },
+      { id:'asset',    name:'Asset Management',      cat:'asset',       icon:'fas fa-boxes',             color:'#b76cff', status:'offline', users:0,  badge:0,  last:'2 hours ago',fav:false, url:'' },
+      { id:'fire',     name:'Fire System',           cat:'safety',      icon:'fas fa-fire-alt',          color:'#ff3860', status:'online',  users:4,  badge:0,  last:'5 min ago',  fav:false, url:'' },
+      { id:'hydrant',  name:'Hydrant Monitor',       cat:'safety',      icon:'fas fa-tint',              color:'#00b4ff', status:'online',  users:3,  badge:0,  last:'10 min ago', fav:false, url:'' },
+    ],
+    notifs: [
+      { id:1, type:'critical', title:'APAR Expired!',           msg:'8 unit APAR di Area Produksi A sudah melewati tanggal expired. Segera lakukan penggantian sesuai SOP HSE-001.',           time:'2 mnt lalu',  mod:'APAR',     unread:true  },
+      { id:2, type:'critical', title:'Incident Baru!',          msg:'Dilaporkan 1 insiden near miss di Warehouse B. Perlu investigasi segera. Klaim medis mungkin diperlukan.',                time:'15 mnt lalu', mod:'Incident',  unread:true  },
+      { id:3, type:'warning',  title:'Permit to Work Expired',  msg:'5 PTW akan expired hari ini. Silakan perpanjang atau tutup pekerjaan terkait sebelum pukul 17.00.',                       time:'30 mnt lalu', mod:'PTW',       unread:true  },
+      { id:4, type:'warning',  title:'Training Overdue',        msg:'3 karyawan belum menyelesaikan training wajib K3 bulan ini. Deadline akhir bulan.',                                       time:'1 jam lalu',  mod:'Training',  unread:true  },
+      { id:5, type:'critical', title:'Utility Abnormal',        msg:'Konsumsi listrik Area C melebihi batas normal 120%. Periksa panel distribusi dan beban peralatan segera.',                 time:'45 mnt lalu', mod:'Utility',   unread:true  },
+      { id:6, type:'warning',  title:'Chemical B3 Low Stock',   msg:'Stock HCl mendekati batas minimum (< 20%). Segera lakukan pengadaan ke supplier terdaftar.',                              time:'3 jam lalu',  mod:'Chemical',  unread:true  },
+      { id:7, type:'warning',  title:'Hydrant Tekanan Rendah',  msg:'Hydrant nomor HY-024 di area Warehouse menunjukkan tekanan di bawah standar. Perlu maintenance.',                         time:'2 jam lalu',  mod:'Hydrant',   unread:true  },
+      { id:8, type:'info',     title:'Audit Dijadwalkan',       msg:'Audit internal HSE dijadwalkan pada 20 Januari 2025. Semua departemen wajib mempersiapkan dokumen.',                       time:'4 jam lalu',  mod:'Audit',     unread:false },
+      { id:9, type:'success',  title:'Backup Berhasil',         msg:'Backup database otomatis berhasil dilakukan pada pukul 02:00 AM. Semua data aman.',                                        time:'8 jam lalu',  mod:'System',    unread:false },
+      { id:10,type:'info',     title:'Update Sistem',           msg:'ISOMS versi 2.0 berhasil dideploy dengan fitur baru: AI Assistant, GIS Maps, dan Real-time Monitoring.',                  time:'Kemarin',     mod:'System',    unread:false },
+    ],
+    aparList: [
+      { id:'APAR-001', loc:'Lobby Utama',   type:'CO2',         cap:'3 kg',  exp:'2024-12-01', status:'expired' },
+      { id:'APAR-002', loc:'Produksi A',    type:'Dry Powder',  cap:'6 kg',  exp:'2025-03-15', status:'ok'      },
+      { id:'APAR-003', loc:'Warehouse B',   type:'CO2',         cap:'5 kg',  exp:'2024-11-20', status:'expired' },
+      { id:'APAR-004', loc:'Kantin',        type:'Dry Powder',  cap:'3 kg',  exp:'2025-06-30', status:'ok'      },
+      { id:'APAR-005', loc:'Panel Room',    type:'CO2',         cap:'5 kg',  exp:'2025-01-30', status:'warning' },
+      { id:'APAR-006', loc:'Office Lt.2',   type:'Dry Powder',  cap:'3 kg',  exp:'2025-08-15', status:'ok'      },
+      { id:'APAR-007', loc:'Server Room',   type:'CO2',         cap:'5 kg',  exp:'2025-04-10', status:'ok'      },
+      { id:'APAR-008', loc:'Boiler Room',   type:'Dry Powder',  cap:'9 kg',  exp:'2024-10-05', status:'expired' },
+    ],
+    incidents: [
+      { no:'INC-001', date:'2025-01-12', loc:'Warehouse B', cat:'Near Miss',     korban:'Nihil',  status:'Investigasi', pic:'Budi S.' },
+      { no:'INC-002', date:'2025-01-08', loc:'Produksi A',  cat:'First Aid',     korban:'1 Org',  status:'Closed',      pic:'Citra D.' },
+      { no:'INC-003', date:'2025-01-03', loc:'Utility Area',cat:'Property Dmg',  korban:'Nihil',  status:'Closed',      pic:'Deni P.' },
+    ],
+    utility: [
+      { name:'Listrik',    val:847,  unit:'kWh', max:1000, status:'normal',  icon:'fas fa-bolt',            color:'#ffb300' },
+      { name:'Air Bersih', val:324,  unit:'m³',  max:500,  status:'normal',  icon:'fas fa-tint',            color:'#00b4ff' },
+      { name:'Steam',      val:78,   unit:'bar', max:100,  status:'normal',  icon:'fas fa-temperature-high',color:'#ff3860' },
+      { name:'Compressor', val:92,   unit:'%',   max:100,  status:'warning', icon:'fas fa-wind',            color:'#b76cff' },
+      { name:'Generator',  val:350,  unit:'kVA', max:500,  status:'normal',  icon:'fas fa-cogs',            color:'#39ff14' },
+      { name:'WWTP Flow',  val:45,   unit:'m³/h',max:60,   status:'normal',  icon:'fas fa-water',           color:'#00ffe0' },
+      { name:'Fuel Diesel',val:2400, unit:'L',   max:5000, status:'normal',  icon:'fas fa-gas-pump',        color:'#ffb300' },
+      { name:'LPG Stock',  val:85,   unit:'%',   max:100,  status:'normal',  icon:'fas fa-fire',            color:'#ff3860' },
+    ],
+    auditLog: [
+      { ts:'2025-01-15 08:31:22', user:'Ahmad Fauzi',  action:'LOGIN',      mod:'Auth',      ip:'192.168.1.10', ok:true  },
+      { ts:'2025-01-15 08:35:44', user:'Ahmad Fauzi',  action:'VIEW',       mod:'Dashboard', ip:'192.168.1.10', ok:true  },
+      { ts:'2025-01-15 08:40:12', user:'Budi Santoso', action:'LOGIN',      mod:'Auth',      ip:'192.168.1.15', ok:true  },
+      { ts:'2025-01-15 08:42:30', user:'Budi Santoso', action:'UPDATE',     mod:'Incident',  ip:'192.168.1.15', ok:true  },
+      { ts:'2025-01-15 08:50:00', user:'Unknown',      action:'LOGIN_FAIL', mod:'Auth',      ip:'10.0.0.99',    ok:false },
+      { ts:'2025-01-15 09:00:05', user:'System',       action:'BACKUP',     mod:'Database',  ip:'localhost',    ok:true  },
+    ],
+  };
+
+  /* ──────────────────────────────────────────
+     UTILITIES
+  ────────────────────────────────────────── */
+  const _  = id  => document.getElementById(id);
+  const $$ = sel => document.querySelectorAll(sel);
+  const rnd = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+
+  function notifIcon(t) {
+    return { critical:'fas fa-exclamation-circle', warning:'fas fa-exclamation-triangle',
+             info:'fas fa-info-circle', success:'fas fa-check-circle' }[t] || 'fas fa-bell';
+  }
+
+  function showToast(msg, type='info', dur=3000) {
+    const old = document.querySelector('.isoms-toast');
+    if (old) old.remove();
+    const colors = { info:'#00b4ff', success:'#39ff14', warning:'#ffb300', error:'#ff3860' };
+    const c = colors[type] || colors.info;
+    const d = document.createElement('div');
+    d.className = 'isoms-toast';
+    d.style.cssText = `border:1px solid ${c}; color:${c};`;
+    d.innerHTML = `<i class="${notifIcon(type)}" style="margin-right:8px;font-size:15px;"></i>${msg}`;
+    document.body.appendChild(d);
+    setTimeout(() => { d.style.opacity='0'; setTimeout(()=>d.remove(),300); }, dur);
+  }
+
+  function renderTile(app) {
+    return `<div class="app-tile${app.fav?' fav':''}" onclick="App.launcher.open('${app.id}')">
+      ${app.badge>0?`<div class="tile-badge">${app.badge}</div>`:''}
+      <div class="tile-icon" style="background:${app.color}18;border:1px solid ${app.color}40;">
+        <i class="${app.icon}" style="color:${app.color};"></i>
+        <div class="tile-status-dot ${app.status}"></div>
+      </div>
+      <div class="tile-name">${app.name}</div>
+      <div class="tile-meta">${app.users} users · ${app.last}</div>
+    </div>`;
+  }
+
+  function settingRow(label, sub, checked, onChange) {
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--border-dim);">
+      <div><div style="font-size:13px;">${label}</div><div style="font-size:11px;color:var(--text-muted);">${sub}</div></div>
+      <label class="tgl"><input type="checkbox"${checked?' checked':''} onchange="(${onChange})(this.checked)"><span class="tgl-s"></span></label>
+    </div>`;
+  }
+
+  /* ──────────────────────────────────────────
+     AUTH
+  ────────────────────────────────────────── */
+  const auth = {
+    login() {
+      const email = _('li-email').value.trim();
+      const role  = _('li-role').value;
+      if (!email) { showToast('Masukkan email terlebih dahulu','error'); return; }
+      const roleMap = { superadmin:'Super Admin', hse_manager:'HSE Manager', supervisor:'Supervisor', staff:'Staff', guest:'Guest' };
+      const parts = email.split('@')[0].split('.');
+      const name  = parts.map(p=>p.charAt(0).toUpperCase()+p.slice(1)).join(' ');
+      const av    = parts.map(p=>p.charAt(0).toUpperCase()).join('').substring(0,2);
+      S.user = { name, email, role, roleLabel: roleMap[role], av };
+      // Update header
+      _('h-av').textContent    = av;
+      _('h-uname').textContent = name;
+      _('h-urole').textContent = roleMap[role];
+      _('dd-name').textContent  = name;
+      _('dd-email').textContent = email;
+      _('dd-role').textContent  = roleMap[role];
+      // Show admin only for admins
+      if (role !== 'superadmin' && role !== 'hse_manager') _('sb-admin').style.display='none';
+      _('login-screen').classList.add('hidden');
+      _('main-app').classList.remove('hidden');
+      _init();
+      showToast(`Selamat datang, ${name}!`, 'success');
+    },
+    loginGoogle() {
+      _('li-email').value = 'user.google@company.co.id';
+      _('li-role').value  = 'hse_manager';
+      auth.login();
+    },
+    logout() {
+      ui.closeDD();
+      clearInterval(S.liveTimer);
+      clearTimeout(S.sessionTimer);
+      Object.values(S.charts).forEach(c=>{ try{c.destroy();}catch(e){} });
+      S.charts = {};
+      S.user = null;
+      _('main-app').classList.add('hidden');
+      _('login-screen').classList.remove('hidden');
+      showToast('Berhasil logout. Sampai jumpa!','info');
+    }
+  };
+
+  /* ──────────────────────────────────────────
+     NAVIGATION
+  ────────────────────────────────────────── */
+  const nav = {
+    goto(v) {
+      $$('.view').forEach(el=>el.classList.remove('active'));
+      const el = _(`view-${v}`);
+      if (!el) return;
+      el.classList.add('active');
+      S.view = v;
+      $$('.sb-item').forEach(b=>b.classList.remove('active'));
+      const btn = document.querySelector(`[data-view="${v}"]`);
+      if (btn) btn.classList.add('active');
+      ui.closeDD();
+      if (window.innerWidth < 768) _('sidebar').classList.remove('mob-open');
+      _initView(v);
+    }
+  };
+
+  function _initView(v) {
+    switch(v) {
+      case 'dashboard':   charts.initDashboard(); dashboard.render(); break;
+      case 'monitoring':  charts.initMonitoring(); mon.render(); break;
+      case 'safety':      charts.initSafety(); tables.apar(); break;
+      case 'admin':       admin.tab('users'); break;
+      case 'reports':     charts.initReports(); break;
+      case 'settings':    settings.init(); break;
+      case 'notif-page':  notif.renderPage(); break;
+      case 'maps':        maps.init(); break;
+      case 'emergency':   emergency.init(); break;
+      case 'incident':    tables.incidents(); break;
+    }
+  }
+
+  /* ──────────────────────────────────────────
+     SIDEBAR
+  ────────────────────────────────────────── */
+  const sidebar = {
+    toggle() {
+      if (window.innerWidth < 768) {
+        _('sidebar').classList.toggle('mob-open');
+      } else {
+        S.sidebarCol = !S.sidebarCol;
+        _('sidebar').classList.toggle('collapsed', S.sidebarCol);
+      }
+    }
+  };
+
+  /* ──────────────────────────────────────────
+     CLOCK
+  ────────────────────────────────────────── */
+  function _startClock() {
+    const update = () => {
+      const n = new Date();
+      _('h-time').textContent = n.toTimeString().slice(0,8);
+      _('h-date').textContent = n.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+    };
+    update(); setInterval(update, 1000);
+  }
+
+  /* ──────────────────────────────────────────
+     DASHBOARD
+  ────────────────────────────────────────── */
+  const dashboard = {
+    render() {
+      this.renderUtil();
+      this.renderAlerts();
+      this.renderActivities();
+      this.renderQuickLaunch();
+    },
+    renderUtil() {
+      const g = _('util-grid'); if (!g) return;
+      g.innerHTML = DB.utility.map(u => {
+        const pct = Math.round(u.val/u.max*100);
+        const bc  = u.status==='warning'?'#ffb300':u.status==='critical'?'#ff3860':u.color;
+        return `<div class="util-widget">
+          <div class="uw-top">
+            <i class="${u.icon}" style="color:${u.color};font-size:15px;"></i>
+            <span style="flex:1;font-size:11px;color:var(--text-secondary);">${u.name}</span>
+            ${u.status==='warning'?`<span class="badge badge-warning" style="font-size:8px;padding:1px 5px;">!</span>`:''}
+          </div>
+          <div><span class="uw-val" style="color:${bc};">${u.val.toLocaleString()}</span> <span class="uw-unit">${u.unit}</span></div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${bc};"></div></div>
+          <div class="uw-pct">${pct}% of ${u.max} ${u.unit}</div>
+        </div>`;
+      }).join('');
+    },
+    renderAlerts() {
+      const el = _('alerts-list'); if (!el) return;
+      el.innerHTML = S.notifs.filter(n=>n.type==='critical'||n.type==='warning').slice(0,5).map(n=>`
+        <div style="display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--border-dim);cursor:pointer;" onclick="App.nav.goto('notif-page')">
+          <div class="ni-icon ${n.type}"><i class="${notifIcon(n.type)}"></i></div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12px;font-weight:600;color:var(--text-primary);">${n.title}</div>
+            <div style="font-size:10px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;">${n.time} · ${n.mod}</div>
+          </div>
+        </div>`).join('');
+    },
+    renderActivities() {
+      const el = _('activity-list'); if (!el) return;
+      const acts = [
+        {a:'Incident dilaporkan',c:'warning',u:'Budi S.',t:'5 mnt lalu'},
+        {a:'PTW disetujui',c:'success',u:'Supervisor A',t:'12 mnt lalu'},
+        {a:'APAR diinspeksi',c:'info',u:'Tim Safety',t:'25 mnt lalu'},
+        {a:'Training selesai',c:'success',u:'Dept HSE',t:'1 jam lalu'},
+        {a:'Backup otomatis',c:'info',u:'System',t:'2 jam lalu'},
+        {a:'Chemical diaudit',c:'info',u:'Kimia Dept',t:'3 jam lalu'},
+      ];
+      const cc = {warning:'#ffb300',success:'#39ff14',info:'#00b4ff',critical:'#ff3860'};
+      el.innerHTML = acts.map(a=>`
+        <div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border-dim);">
+          <div style="width:7px;height:7px;border-radius:50%;background:${cc[a.c]};flex-shrink:0;box-shadow:0 0 6px ${cc[a.c]};"></div>
+          <div style="flex:1;font-size:12px;"><span style="color:var(--text-primary);">${a.a}</span> <span style="color:var(--text-muted);">— ${a.u}</span></div>
+          <div style="font-size:9px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;white-space:nowrap;">${a.t}</div>
+        </div>`).join('');
+    },
+    renderQuickLaunch() {
+      const g = _('quick-launch'); if (!g) return;
+      g.innerHTML = DB.apps.filter(a=>a.fav).slice(0,8).map(renderTile).join('');
+    },
+    refresh() {
+      const vals = {'kpi-safe':rnd(244,252),'kpi-inc':rnd(2,5),'kpi-nm':rnd(8,16)};
+      Object.entries(vals).forEach(([id,v])=>{ const e=_(id); if(e) e.textContent=v; });
+      this.renderUtil();
+      _('db-last-update').textContent = 'Updated just now';
+      showToast('Data diperbarui','success',2000);
+    }
+  };
+
+  /* ──────────────────────────────────────────
+     LAUNCHER
+  ────────────────────────────────────────── */
+  const launcher = {
+    _rendered: false,
+    init() {
+      const g = _('full-launcher'); if (!g) return;
+      g.innerHTML = DB.apps.map(renderTile).join('');
+      this._rendered = true;
+    },
+    open(id) {
+      const app = DB.apps.find(a=>a.id===id);
+      if (!app) return;
+      // Baca URL dari localStorage (diisi via Admin → Config)
+      const saved = _loadUrls();
+      const url   = saved[id] || app.url || '';
+      if (url && url.trim() !== '') {
+        window.open(url.trim(), '_blank');
+        showToast(`Membuka ${app.name}...`, 'info', 1500);
+      } else {
+        // Belum ada URL — tawarkan langsung isi
+        const input = prompt(`Belum ada URL untuk "${app.name}".
+
+Paste URL aplikasi lalu klik OK:`);
+        if (input && input.trim()) {
+          saved[id] = input.trim();
+          _saveUrls(saved);
+          app.url = input.trim();
+          showToast(`URL disimpan! Membuka ${app.name}...`, 'success');
+          setTimeout(() => window.open(input.trim(), '_blank'), 600);
+        }
+      }
+    },
+    filter(q) {
+      const g = _('full-launcher'); if (!g) return;
+      const lq = q.toLowerCase();
+      const filtered = DB.apps.filter(a=>a.name.toLowerCase().includes(lq)||a.cat.includes(lq));
+      g.innerHTML = filtered.map(renderTile).join('');
+    },
+    cat(c, btn) {
+      $$('#launch-cat-tabs .tab').forEach(t=>t.classList.remove('active'));
+      btn.classList.add('active');
+      const g = _('full-launcher'); if (!g) return;
+      g.innerHTML = (c==='all'?DB.apps:DB.apps.filter(a=>a.cat===c)).map(renderTile).join('');
+    }
+  };
+
+  /* ──────────────────────────────────────────
+     CHARTS
+  ────────────────────────────────────────── */
+  const charts = {
+    BASE_OPTS: {
+      responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ grid:{color:CFG.CHART_C.grid}, ticks:{color:CFG.CHART_C.text, font:{family:"'JetBrains Mono', monospace", size:9}} },
+        y:{ grid:{color:CFG.CHART_C.grid}, ticks:{color:CFG.CHART_C.text, font:{family:"'JetBrains Mono', monospace", size:9}} },
+      }
+    },
+    mk(id, type, data, opts={}) {
+      const canvas = _(id); if (!canvas) return;
+      if (S.charts[id]) { try{S.charts[id].destroy();}catch(e){} }
+      function merge(t,s){ const o={...t}; if(s&&typeof s==='object') Object.keys(s).forEach(k=>{ o[k]=s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])? merge(t[k]||{},s[k]): s[k]; }); return o; }
+      S.charts[id] = new Chart(canvas, {type, data, options: merge(this.BASE_OPTS, opts)});
+      return S.charts[id];
+    },
+    legend(display,pos='bottom'){ return {plugins:{legend:{display,position:pos,labels:{color:CFG.CHART_C.text,font:{size:10},boxWidth:10,padding:10}}}}; },
+
+    initDashboard() {
+      const months = ['Aug','Sep','Oct','Nov','Dec','Jan'];
+      this.mk('ch-trend','line',{
+        labels:months,
+        datasets:[
+          {label:'Incident', data:[8,5,7,4,6,3], borderColor:CFG.CHART_C.red, backgroundColor:'rgba(255,56,96,.1)', tension:.4, fill:true, pointBackgroundColor:CFG.CHART_C.red, pointRadius:4},
+          {label:'Near Miss',data:[20,18,15,14,12,12],borderColor:CFG.CHART_C.amber,backgroundColor:'rgba(255,179,0,.07)',tension:.4,fill:true,pointBackgroundColor:CFG.CHART_C.amber,pointRadius:4}
+        ]
+      }, this.legend(true));
+      this.mk('ch-cat','doughnut',{
+        labels:['Mechanical','Electrical','Chemical','Ergonomi','Lainnya'],
+        datasets:[{data:[35,25,20,12,8],backgroundColor:[CFG.CHART_C.blue,CFG.CHART_C.amber,CFG.CHART_C.purple,CFG.CHART_C.green,CFG.CHART_C.cyan],borderWidth:0,hoverOffset:8}]
+      },{...this.legend(true),scales:{x:{display:false},y:{display:false}},cutout:'65%'});
+    },
+    initSafety() {
+      this.mk('ch-patrol','bar',{labels:['Sen','Sel','Rab','Kam','Jum'],datasets:[{label:'Temuan',data:[12,8,15,6,10],backgroundColor:CFG.CHART_C.blue,borderRadius:6}]},{});
+      this.mk('ch-audit','bar',{labels:['Minor','Major','Critical','Closed'],datasets:[{data:[24,8,3,19],backgroundColor:[CFG.CHART_C.amber,CFG.CHART_C.red,'#ff0000',CFG.CHART_C.green],borderRadius:6}]},{scales:{x:{grid:{display:false},ticks:{color:CFG.CHART_C.text,font:{size:9}}},y:{grid:{color:CFG.CHART_C.grid},ticks:{color:CFG.CHART_C.text,font:{size:9}}}}});
+    },
+    initMonitoring() {
+      this._initLive();
+      const h24 = Array.from({length:24},(_,i)=>`${i}:00`);
+      this.mk('ch-env','line',{
+        labels:h24,
+        datasets:[
+          {label:'PM2.5 (μg/m³)',data:Array.from({length:24},()=>rnd(18,75)),borderColor:CFG.CHART_C.amber,tension:.4,pointRadius:0,fill:false},
+          {label:'NOx (ppm)',    data:Array.from({length:24},()=>rnd(10,45)),borderColor:CFG.CHART_C.green, tension:.4,pointRadius:0,fill:false},
+          {label:'SO2 (ppm)',    data:Array.from({length:24},()=>rnd(5,28)), borderColor:CFG.CHART_C.cyan,  tension:.4,pointRadius:0,fill:false},
+        ]
+      }, this.legend(true));
+    },
+    _initLive() {
+      const N=30, now=Date.now();
+      S.liveData.labels = Array.from({length:N},(_,i)=>{const d=new Date(now-(N-i)*2000);return`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;});
+      S.liveData.s1 = Array.from({length:N},()=>rnd(40,80));
+      S.liveData.s2 = Array.from({length:N},()=>rnd(20,60));
+      S.liveData.s3 = Array.from({length:N},()=>rnd(60,90));
+      this.mk('ch-live','line',{
+        labels:S.liveData.labels,
+        datasets:[
+          {label:'Sensor A (°C)',data:S.liveData.s1,borderColor:CFG.CHART_C.red,  tension:0,pointRadius:0,fill:false,borderWidth:1.5},
+          {label:'Sensor B (bar)',data:S.liveData.s2,borderColor:CFG.CHART_C.blue, tension:0,pointRadius:0,fill:false,borderWidth:1.5},
+          {label:'Sensor C (%)', data:S.liveData.s3,borderColor:CFG.CHART_C.green,tension:0,pointRadius:0,fill:false,borderWidth:1.5},
+        ]
+      },{animation:{duration:0},...this.legend(true)});
+    },
+    initReports() {
+      const m7=['Jul','Aug','Sep','Oct','Nov','Dec','Jan'];
+      this.mk('ch-spi','line',{
+        labels:m7,
+        datasets:[
+          {label:'Target',data:[90,90,90,90,90,90,90],borderColor:'rgba(255,255,255,.2)',borderDash:[5,5],tension:0,pointRadius:0},
+          {label:'Actual',data:[82,86,85,88,91,89,93],borderColor:CFG.CHART_C.green,backgroundColor:'rgba(57,255,20,.08)',tension:.4,fill:true,pointBackgroundColor:CFG.CHART_C.green,pointRadius:4}
+        ]
+      },this.legend(true));
+      this.mk('ch-env-c','bar',{
+        labels:['Air','Emisi','B3','WWTP','Limbah'],
+        datasets:[
+          {label:'Standar',data:[100,100,100,100,100],backgroundColor:'rgba(255,255,255,.06)',borderRadius:6},
+          {label:'Aktual',data:[95,88,92,97,85],backgroundColor:[CFG.CHART_C.blue,CFG.CHART_C.green,CFG.CHART_C.amber,CFG.CHART_C.cyan,CFG.CHART_C.purple],borderRadius:6}
+        ]
+      },this.legend(true));
+    },
+    initAdmin() {
+      this.mk('ch-login','bar',{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{label:'Logins',data:[42,38,51,44,39,12,8],backgroundColor:CFG.CHART_C.blue,borderRadius:6}]},{});
+      this.mk('ch-usage','doughnut',{
+        labels:['Dashboard','APAR','Incident','PTW','Training','Other'],
+        datasets:[{data:[30,20,18,12,10,10],backgroundColor:[CFG.CHART_C.blue,CFG.CHART_C.red,CFG.CHART_C.amber,CFG.CHART_C.green,CFG.CHART_C.purple,CFG.CHART_C.cyan],borderWidth:0}]
+      },{...this.legend(true),scales:{x:{display:false},y:{display:false}},cutout:'65%'});
+    }
+  };
+
+  /* ──────────────────────────────────────────
+     MONITORING PANEL
+  ────────────────────────────────────────── */
+  const mon = {
+    render() {
+      this.gauges(); this.aparPanel(); this.hydrantPanel(); this.utilPanel();
+    },
+    gauges() {
+      const g = _('gauge-grid'); if (!g) return;
+      const data = [
+        {label:'Emergency Readiness',val:87,color:'#39ff14'},
+        {label:'Training Compliance', val:94,color:'#00b4ff'},
+        {label:'APAR Compliance',     val:83,color:'#ffb300'},
+        {label:'Safety Score',        val:91,color:'#b76cff'},
+      ];
+      g.innerHTML = data.map(d=>`
+        <div class="card" style="text-align:center;">
+          <div class="card-title" style="text-align:center;margin-bottom:10px;">${d.label}</div>
+          ${_gaugeSVG(d.val,d.color)}
+        </div>`).join('');
+    },
+    aparPanel() {
+      const el = _('mon-apar'); if (!el) return;
+      const sm = {ok:'badge-online',warning:'badge-warning',expired:'badge-offline'};
+      el.innerHTML = DB.aparList.slice(0,5).map(a=>`
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border-dim);">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--neon-blue);flex-shrink:0;">${a.id}</span>
+          <span style="flex:1;font-size:12px;color:var(--text-secondary);">${a.loc}</span>
+          <span class="badge ${sm[a.status]}" style="font-size:9px;">${a.status.toUpperCase()}</span>
+        </div>`).join('');
+    },
+    hydrantPanel() {
+      const el = _('mon-hydrant'); if (!el) return;
+      const hyd = [
+        {id:'HY-001',loc:'Gate Utama',  psi:'90',ok:true},{id:'HY-002',loc:'Produksi A',psi:'88',ok:true},
+        {id:'HY-003',loc:'Warehouse B', psi:'85',ok:true},{id:'HY-024',loc:'Warehouse C',psi:'62',ok:false},
+        {id:'HY-007',loc:'Office Area', psi:'91',ok:true},
+      ];
+      el.innerHTML = hyd.map(h=>`
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border-dim);">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--neon-blue);flex-shrink:0;">${h.id}</span>
+          <span style="flex:1;font-size:12px;color:var(--text-secondary);">${h.loc}</span>
+          <span style="font-size:11px;color:${h.ok?'var(--neon-green)':'var(--amber)'};">${h.psi} psi</span>
+        </div>`).join('');
+    },
+    utilPanel() {
+      const el = _('mon-utility'); if (!el) return;
+      el.innerHTML = DB.utility.slice(0,5).map(u=>`
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border-dim);">
+          <i class="${u.icon}" style="color:${u.color};font-size:14px;width:16px;text-align:center;flex-shrink:0;"></i>
+          <span style="flex:1;font-size:12px;color:var(--text-secondary);">${u.name}</span>
+          <span style="font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:${u.status==='warning'?'var(--amber)':u.color};">${u.val} <span style="font-size:9px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;">${u.unit}</span></span>
+        </div>`).join('');
+    }
+  };
+
+  function _gaugeSVG(val, color) {
+    const cx=80,cy=70,R=54,sa=-150,ea=150;
+    const deg=a=>{const r=(a-90)*Math.PI/180;return{x:cx+R*Math.cos(r),y:cy+R*Math.sin(r)};};
+    const arc=(s,e)=>{const sp=deg(s),ep=deg(e),lg=(e-s)>180?1:0;return`M${sp.x} ${sp.y}A${R} ${R} 0 ${lg} 1 ${ep.x} ${ep.y}`;};
+    const angle=sa+(val/100)*(ea-sa);
+    return `<svg width="160" height="100" viewBox="0 0 160 100" style="overflow:visible">
+      <path d="${arc(sa,ea)}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="10" stroke-linecap="round"/>
+      <path d="${arc(sa,angle)}" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round" style="filter:drop-shadow(0 0 5px ${color})"/>
+      <text x="${cx}" y="${cy-4}" text-anchor="middle" fill="${color}" font-family="Rajdhani,sans-serif" font-size="22" font-weight="700">${val}%</text>
+    </svg>`;
+  }
+
+  /* ──────────────────────────────────────────
+     LIVE DATA STREAM
+  ────────────────────────────────────────── */
+  function _startLive() {
+    S.liveTimer = setInterval(()=>{
+      if (S.view==='monitoring' && S.charts['ch-live']) {
+        const c=S.charts['ch-live'];
+        const n=new Date();
+        const ts=`${n.getHours()}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`;
+        c.data.labels.push(ts);
+        c.data.datasets[0].data.push(rnd(40,80));
+        c.data.datasets[1].data.push(rnd(20,60));
+        c.data.datasets[2].data.push(rnd(60,90));
+        if(c.data.labels.length>30){ c.data.labels.shift(); c.data.datasets.forEach(d=>d.data.shift()); }
+        c.update('none');
+      }
+    }, 2000);
+  }
+
+  /* ──────────────────────────────────────────
+     NOTIFICATIONS
+  ────────────────────────────────────────── */
+  const notif = {
+    init() {
+      S.notifs = [...DB.notifs];
+      this._badge();
+      this.renderPanel();
+    },
+    _badge() {
+      const u=S.notifs.filter(n=>n.unread).length;
+      const d=_('notif-dot'); if(d) d.style.display=u>0?'block':'none';
+      const s=_('sb-notif-count'); if(s) s.textContent=u;
+    },
+    togglePanel() {
+      S.notifOpen=!S.notifOpen;
+      _('notif-panel').classList.toggle('open',S.notifOpen);
+    },
+    renderPanel(filter='all') {
+      const el=_('np-list'); if(!el) return;
+      const list=filter==='all'?S.notifs:S.notifs.filter(n=>n.type===filter);
+      el.innerHTML=list.map(n=>`
+        <div class="ni${n.unread?' unread':''}">
+          <div class="ni-icon ${n.type}"><i class="${notifIcon(n.type)}"></i></div>
+          <div style="flex:1;min-width:0;">
+            <div class="ni-msg"><strong>${n.title}</strong><br>${n.msg.substring(0,80)}...</div>
+            <div class="ni-meta">${n.time} · ${n.mod}</div>
+          </div>
+          ${n.unread?'<div class="ni-dot"></div>':''}
+        </div>`).join('')||'<div style="padding:32px;text-align:center;color:var(--text-muted);font-size:12px;">No notifications</div>';
+    },
+    renderPage(filter='all') {
+      const el=_('notif-page-list'); if(!el) return;
+      const list=filter==='all'?S.notifs:S.notifs.filter(n=>n.type===filter);
+      el.innerHTML=list.map(n=>`
+        <div style="padding:16px;border-bottom:1px solid var(--border-dim);display:flex;gap:12px;${n.unread?'background:rgba(0,180,255,.03);':''}">
+          <div class="ni-icon ${n.type}" style="flex-shrink:0;"><i class="${notifIcon(n.type)}"></i></div>
+          <div style="flex:1;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+              <strong style="font-size:13px;">${n.title}</strong>
+              <span style="font-size:9px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;">${n.time}</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);line-height:1.6;">${n.msg}</div>
+            <div style="margin-top:5px;font-size:9px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;">Module: ${n.mod}${n.unread?' · <span style="color:var(--neon-blue);">UNREAD</span>':''}</div>
+          </div>
+        </div>`).join('')||'<div style="padding:40px;text-align:center;color:var(--text-muted);">No notifications</div>';
+    },
+    filterPanel(t,btn) {
+      $$('.np-filters .tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      this.renderPanel(t);
+    },
+    filterPage(t,btn) {
+      $$('#view-notif-page .tabs .tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      this.renderPage(t);
+    },
+    markAllRead() {
+      S.notifs.forEach(n=>n.unread=false);
+      this._badge(); this.renderPanel(); this.renderPage();
+      showToast('Semua notifikasi sudah dibaca','success');
+    }
+  };
+
+  /* ──────────────────────────────────────────
+     TABLES
+  ────────────────────────────────────────── */
+  const tables = {
+    apar() {
+      const tb=_('apar-tbody'); if(!tb) return;
+      const sm={ok:'badge-online',warning:'badge-warning',expired:'badge-offline'};
+      const sl={ok:'NORMAL',warning:'WARNING',expired:'EXPIRED'};
+      tb.innerHTML=DB.aparList.map(a=>`<tr>
+        <td><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--neon-blue);">${a.id}</span></td>
+        <td>${a.loc}</td><td>${a.type}</td><td>${a.cap}</td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:11px;">${a.exp}</td>
+        <td><span class="badge ${sm[a.status]}"><span class="bd"></span>${sl[a.status]}</span></td>
+        <td><button class="btn btn-secondary btn-sm" onclick="App.showToast('Detail APAR ${a.id}','info')"><i class="fas fa-eye"></i></button></td>
+      </tr>`).join('');
+    },
+    incidents() {
+      const tb=_('incident-tbody'); if(!tb) return;
+      const sc={Investigasi:'badge-warning',Closed:'badge-online'};
+      tb.innerHTML=DB.incidents.map(i=>`<tr>
+        <td><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--neon-blue);">${i.no}</span></td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:11px;">${i.date}</td>
+        <td>${i.loc}</td><td>${i.cat}</td><td>${i.korban}</td>
+        <td><span class="badge ${sc[i.status]||'badge-info'}">${i.status}</span></td>
+        <td>${i.pic}</td>
+      </tr>`).join('');
+    },
+    users() {
+      const tb=_('users-tbody'); if(!tb) return;
+      tb.innerHTML=DB.users.map(u=>`<tr>
+        <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar" style="width:26px;height:26px;font-size:10px;">${u.av}</div>${u.name}</div></td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-secondary);">${u.email}</td>
+        <td><span class="badge badge-info" style="font-size:9px;">${u.role}</span></td>
+        <td>${u.dept}</td>
+        <td><span class="badge ${u.status==='active'?'badge-online':'badge-offline'}"><span class="bd"></span>${u.status}</span></td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-muted);">${u.last}</td>
+        <td><button class="btn btn-secondary btn-sm"><i class="fas fa-edit"></i></button> <button class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button></td>
+      </tr>`).join('');
+    },
+    apps() {
+      const tb=_('apps-tbody'); if(!tb) return;
+      tb.innerHTML=DB.apps.map(a=>`<tr>
+        <td><div style="display:flex;align-items:center;gap:8px;"><i class="${a.icon}" style="color:${a.color};font-size:14px;"></i>${a.name}</div></td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--neon-blue);">${a.id}</td>
+        <td><span class="badge badge-info" style="font-size:9px;">${a.cat}</span></td>
+        <td><span class="badge ${a.status==='online'?'badge-online':a.status==='warning'?'badge-warning':'badge-offline'}"><span class="bd"></span>${a.status}</span></td>
+        <td style="text-align:center;">${a.users}</td>
+        <td><button class="btn btn-secondary btn-sm"><i class="fas fa-edit"></i></button></td>
+      </tr>`).join('');
+    },
+    logs() {
+      const tb=_('log-tbody'); if(!tb) return;
+      tb.innerHTML=DB.auditLog.map(l=>`<tr>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-muted);">${l.ts}</td>
+        <td>${l.user}</td>
+        <td><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--neon-cyan);">${l.action}</span></td>
+        <td>${l.mod}</td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:11px;">${l.ip}</td>
+        <td><span class="badge ${l.ok?'badge-online':'badge-offline'}"><span class="bd"></span>${l.ok?'success':'failed'}</span></td>
+      </tr>`).join('');
+    }
+  };
+
+  /* ──────────────────────────────────────────
+     ADMIN
+  ────────────────────────────────────────── */
+  const admin = {
+    tab(t, btn) {
+      $$('.tab-pane').forEach(p=>p.classList.remove('active'));
+      $$('#view-admin .tab').forEach(b=>b.classList.remove('active'));
+      const p=_(`ap-${t}`); if(p) p.classList.add('active');
+      if(btn) btn.classList.add('active');
+      switch(t){
+        case 'users':  tables.users(); break;
+        case 'apps':   tables.apps(); break;
+        case 'logs':   tables.logs(); break;
+        case 'stats':  charts.initAdmin(); break;
+        case 'config': admin.initUrlManager(); break;
+      }
+    },
+    saveConfig() {
+      const u=_('cfg-gas').value;
+      if(u) { CFG.GAS_URL=u; localStorage.setItem('isoms_gas_url',u); }
+      showToast('Konfigurasi tersimpan','success');
+    },
+    // ── URL Manager ─────────────────────────────────────────────
+    urlLoad() {
+      const saved=_loadUrls();
+      DB.apps.forEach(app=>{
+        const el=_(`url-${app.id}`); if(el) el.value=saved[app.id]||'';
+      });
+    },
+    urlSave() {
+      const saved={};
+      DB.apps.forEach(app=>{
+        const el=_(`url-${app.id}`);
+        if(el && el.value.trim()) { saved[app.id]=el.value.trim(); app.url=el.value.trim(); }
+      });
+      _saveUrls(saved);
+      showToast(`✅ URL ${Object.keys(saved).length} aplikasi tersimpan!`,'success');
+    },
+    exportUrls() {
+      const d=_loadUrls();
+      const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+      a.download='isoms-app-urls.json'; a.click();
+      showToast('Export berhasil','success');
+    },
+    importUrls() {
+      const inp=document.createElement('input'); inp.type='file'; inp.accept='.json';
+      inp.onchange=e=>{
+        const file=e.target.files[0]; if(!file) return;
+        const reader=new FileReader();
+        reader.onload=ev=>{
+          try{
+            const d=JSON.parse(ev.target.result);
+            _saveUrls(d);
+            DB.apps.forEach(a=>{if(d[a.id]) a.url=d[a.id];});
+            admin.urlLoad();
+            showToast(`✅ Import berhasil — ${Object.keys(d).length} URL dimuat`,'success');
+          }catch(err){showToast('File JSON tidak valid','error');}
+        };
+        reader.readAsText(file);
+      };
+      inp.click();
+    },
+    initUrlManager() {
+      const el=_('url-manager-list'); if(!el) return;
+      const saved=_loadUrls();
+      el.innerHTML=DB.apps.map(app=>`
+        <div style="display:grid;grid-template-columns:200px 1fr 90px;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-dim);">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <i class="${app.icon}" style="color:${app.color};font-size:14px;width:18px;text-align:center;flex-shrink:0;"></i>
+            <span style="font-size:12px;font-weight:500;">${app.name}</span>
+          </div>
+          <input id="url-${app.id}" class="field" style="padding:7px 12px;font-size:11px;font-family:'JetBrains Mono',monospace;"
+            value="${saved[app.id]||''}" placeholder="https://script.google.com/macros/s/.../exec  atau  https://..."
+            oninput="App.admin._urlAutoSave('${app.id}',this.value)">
+          <div style="display:flex;gap:4px;">
+            <button class="btn btn-secondary btn-sm" style="padding:5px 8px;font-size:10px;"
+              onclick="App.admin._urlTest('${app.id}')" title="Test buka URL">
+              <i class="fas fa-external-link-alt"></i> Test
+            </button>
+          </div>
+        </div>`).join('');
+    },
+    _urlAutoSave(id, val) {
+      const saved=_loadUrls();
+      if(val.trim()) saved[id]=val.trim(); else delete saved[id];
+      _saveUrls(saved);
+      const app=DB.apps.find(a=>a.id===id); if(app) app.url=val.trim();
+    },
+    _urlTest(id) {
+      const el=_(`url-${id}`);
+      const url=el?.value?.trim();
+      if(url) window.open(url,'_blank');
+      else showToast('Kolom URL masih kosong','warning');
+    },
+    backup() { showToast('Backup database dimulai...','info'); setTimeout(()=>showToast('Backup berhasil! Data aman.','success'),2500); },
+    resetConfirm() { if(confirm('PERINGATAN: Tindakan ini tidak dapat dibatalkan. Reset semua data?')) showToast('Reset dibatalkan — fitur memerlukan konfirmasi Super Admin','error',4000); }
+  };
+
+  /* ──────────────────────────────────────────
+     SEARCH
+  ────────────────────────────────────────── */
+  const search = {
+    open() {
+      S.searchOpen=true;
+      _('search-overlay').classList.add('open');
+      setTimeout(()=>_('s-input').focus(),80);
+      this.query('');
+    },
+    close() {
+      S.searchOpen=false;
+      _('search-overlay').classList.remove('open');
+      _('s-input').value='';
+    },
+    query(q) {
+      const el=_('s-results'); if(!el) return;
+      const lq=q.toLowerCase().trim();
+      if (!lq) {
+        el.innerHTML=`
+          <div class="s-group">Favorit Apps</div>
+          ${DB.apps.filter(a=>a.fav).slice(0,4).map(a=>`<div class="s-item" onclick="App.launcher.open('${a.id}');App.search.close()"><div class="s-icon"><i class="${a.icon}" style="color:${a.color};"></i></div><div><div class="s-name">${a.name}</div><div class="s-desc">${a.cat} · ${a.status}</div></div></div>`).join('')}
+          <div class="s-group">Quick Navigation</div>
+          ${[{n:'Dashboard',d:'Main control center',i:'fas fa-home',c:'#00b4ff',v:'dashboard'},{n:'Monitoring',d:'Real-time data stream',i:'fas fa-chart-line',c:'#39ff14',v:'monitoring'},{n:'Notifications',d:'All alerts',i:'fas fa-bell',c:'#ffb300',v:'notif-page'},{n:'Admin Panel',d:'System management',i:'fas fa-user-cog',c:'#b76cff',v:'admin'}].map(x=>`<div class="s-item" onclick="App.nav.goto('${x.v}');App.search.close()"><div class="s-icon"><i class="${x.i}" style="color:${x.c};"></i></div><div><div class="s-name">${x.n}</div><div class="s-desc">${x.d}</div></div></div>`).join('')}`;
+        return;
+      }
+      const ar=DB.apps.filter(a=>a.name.toLowerCase().includes(lq)||a.cat.includes(lq)).slice(0,6);
+      const nr=S.notifs.filter(n=>n.title.toLowerCase().includes(lq)||n.msg.toLowerCase().includes(lq)).slice(0,3);
+      let html='';
+      if(ar.length){ html+=`<div class="s-group">Applications (${ar.length})</div>`+ar.map(a=>`<div class="s-item" onclick="App.launcher.open('${a.id}');App.search.close()"><div class="s-icon"><i class="${a.icon}" style="color:${a.color};"></i></div><div><div class="s-name">${a.name}</div><div class="s-desc">${a.cat} · ${a.status}</div></div></div>`).join(''); }
+      if(nr.length){ html+=`<div class="s-group">Alerts (${nr.length})</div>`+nr.map(n=>`<div class="s-item" onclick="App.nav.goto('notif-page');App.search.close()"><div class="s-icon"><i class="${notifIcon(n.type)}" style="color:${n.type==='critical'?'#ff3860':'#ffb300'};"></i></div><div><div class="s-name">${n.title}</div><div class="s-desc">${n.time} · ${n.mod}</div></div></div>`).join(''); }
+      if(!html) html=`<div style="padding:40px;text-align:center;color:var(--text-muted);font-size:13px;"><i class="fas fa-search" style="display:block;font-size:28px;margin-bottom:10px;color:var(--border-mid);"></i>Tidak ada hasil untuk "<strong>${q}</strong>"</div>`;
+      el.innerHTML=html;
+    }
+  };
+
+  /* ──────────────────────────────────────────
+     AI ASSISTANT
+  ────────────────────────────────────────── */
+  const ai = {
+    R: {
+      apar:     'Saat ini <strong>8 APAR expired</strong> di Produksi A & Warehouse B. Rekomendasikan penggantian segera sesuai SOP HSE-001-2024. Mau saya tampilkan lokasi detail?',
+      incident: '<strong>3 incident</strong> dan <strong>12 near miss</strong> bulan ini. Insiden terbaru: Warehouse B, 15 menit lalu. Status: <em>In Progress</em>. Buka laporan detail?',
+      utility:  'Listrik: 847 kWh (85% normal). Air: 324 m³. Kompressor: <strong>WARNING 92%</strong> — perlu perhatian segera. Mau lihat grafik trend?',
+      training: 'Compliance training <strong>94%</strong>. 3 karyawan belum selesaikan modul wajib. Deadline akhir bulan ini.',
+      safety:   'Safety Score: <strong>91/100</strong>. <strong>247 hari</strong> tanpa LTI. Temuan audit: 24 minor, 8 major. Fokus pada penutupan major sebelum audit eksternal.',
+      default:  'Saya siap membantu! Tanyakan tentang safety, incident, utility, APAR, training, atau navigasi sistem. 🛡️',
+    },
+    toggle() {
+      S.aiOpen=!S.aiOpen;
+      _('ai-chat').classList.toggle('open',S.aiOpen);
+    },
+    send() {
+      const inp=_('ai-inp'), msg=inp.value.trim(); if(!msg) return;
+      this._add(msg,'user'); inp.value='';
+      const lm=msg.toLowerCase();
+      let resp=this.R.default;
+      Object.entries(this.R).forEach(([k,v])=>{ if(lm.includes(k)) resp=v; });
+      setTimeout(()=>this._add(resp,'bot'),700);
+    },
+    quick(msg) { _('ai-inp').value=msg; this.send(); },
+    _add(txt,type) {
+      const el=_('ai-msgs'); if(!el) return;
+      const d=document.createElement('div');
+      d.className=`ai-msg ${type}`; d.innerHTML=txt;
+      el.appendChild(d); el.scrollTop=el.scrollHeight;
+    }
+  };
+
+  /* ──────────────────────────────────────────
+     MAPS
+  ────────────────────────────────────────── */
+  /* ──────────────────────────────────────────
+     MAPS — Leaflet.js + OpenStreetMap (100% GRATIS)
+     Tidak memerlukan API key apapun.
+     Data: OpenStreetMap contributors (ODbL)
+  ────────────────────────────────────────── */
+  const maps = {
+    _map:    null,  // Leaflet map instance
+    _layers: {},    // Layer groups per category
+    _active: 'all', // Active layer filter
+
+    /* ── KOORDINAT PERUSAHAAN ──────────────────────────────────────
+       Ganti LAT/LNG dengan koordinat pabrik/perusahaan Anda.
+       Cara ambil koordinat: buka openstreetmap.org → klik lokasi →
+       salin lat,lon dari URL atau klik kanan "Show address".
+    ─────────────────────────────────────────────────────────────── */
+    CENTER_LAT: -6.9175,   // Contoh: kawasan industri Karawang
+    CENTER_LNG: 107.3700,
+    ZOOM:       17,
+
+    /* ── DATA ASSET ──────────────────────────────────────────────
+       Tambah/ubah koordinat sesuai denah pabrik Anda.
+       lat/lng = koordinat GPS titik asset.
+       Gunakan openstreetmap.org untuk mencari koordinat presisi.
+    ─────────────────────────────────────────────────────────────── */
+    ASSETS: [
+      // APAR ─────────────────────────────────────────────────────
+      { layer:'apar', lat:-6.9170, lng:107.3695, id:'AP-001', loc:'Lobby Utama',    type:'CO2 3kg',        status:'ok',      brand:'Yamato'  },
+      { layer:'apar', lat:-6.9172, lng:107.3698, id:'AP-002', loc:'Produksi A',     type:'Dry Powder 6kg', status:'expired', brand:'Viking'  },
+      { layer:'apar', lat:-6.9168, lng:107.3702, id:'AP-003', loc:'Warehouse B',    type:'CO2 5kg',        status:'ok',      brand:'Chubb'   },
+      { layer:'apar', lat:-6.9175, lng:107.3705, id:'AP-004', loc:'Kantin',         type:'Dry Powder 3kg', status:'ok',      brand:'Yamato'  },
+      { layer:'apar', lat:-6.9180, lng:107.3700, id:'AP-005', loc:'Panel Room',     type:'CO2 5kg',        status:'warning', brand:'Viking'  },
+      { layer:'apar', lat:-6.9165, lng:107.3697, id:'AP-006', loc:'Office Lt.2',    type:'Dry Powder 3kg', status:'ok',      brand:'Yamato'  },
+      { layer:'apar', lat:-6.9178, lng:107.3693, id:'AP-007', loc:'Server Room',    type:'CO2 5kg',        status:'ok',      brand:'Chubb'   },
+      { layer:'apar', lat:-6.9183, lng:107.3708, id:'AP-008', loc:'Boiler Room',    type:'Dry Powder 9kg', status:'expired', brand:'Gunnebo' },
+
+      // HYDRANT ──────────────────────────────────────────────────
+      { layer:'hydrant', lat:-6.9169, lng:107.3694, id:'HY-001', loc:'Gate Utama',  psi:90, status:'ok'      },
+      { layer:'hydrant', lat:-6.9173, lng:107.3700, id:'HY-002', loc:'Produksi A',  psi:88, status:'ok'      },
+      { layer:'hydrant', lat:-6.9167, lng:107.3703, id:'HY-003', loc:'Warehouse B', psi:85, status:'ok'      },
+      { layer:'hydrant', lat:-6.9176, lng:107.3707, id:'HY-004', loc:'Warehouse C', psi:62, status:'warning' },
+      { layer:'hydrant', lat:-6.9182, lng:107.3698, id:'HY-005', loc:'Office Area', psi:91, status:'ok'      },
+      { layer:'hydrant', lat:-6.9161, lng:107.3696, id:'HY-006', loc:'Parkir Barat',psi:87, status:'ok'      },
+
+      // B3 STORAGE ───────────────────────────────────────────────
+      { layer:'chemical', lat:-6.9185, lng:107.3706, id:'B3-001', loc:'Gudang B3 A', chemicals:'HCl, NaOH, H2SO4',   status:'ok'      },
+      { layer:'chemical', lat:-6.9187, lng:107.3710, id:'B3-002', loc:'Gudang B3 B', chemicals:'NH3, Caustic Soda',   status:'warning' },
+      { layer:'chemical', lat:-6.9162, lng:107.3699, id:'B3-003', loc:'Tangki BBM',  chemicals:'Solar B35, Pelumas',  status:'ok'      },
+      { layer:'chemical', lat:-6.9190, lng:107.3704, id:'B3-004', loc:'Gudang WWTP', chemicals:'Klorin, Tawas, PAC',  status:'ok'      },
+
+      // MUSTER POINT ─────────────────────────────────────────────
+      { layer:'muster', lat:-6.9164, lng:107.3690, id:'MP-1', loc:'Lapangan Parkir',  cap:200, status:'ok' },
+      { layer:'muster', lat:-6.9174, lng:107.3712, id:'MP-2', loc:'Area Kantin',       cap:150, status:'ok' },
+      { layer:'muster', lat:-6.9158, lng:107.3700, id:'MP-3', loc:'Gate Barat',        cap:100, status:'ok' },
+      { layer:'muster', lat:-6.9192, lng:107.3702, id:'MP-4', loc:'Lapangan Olahraga', cap:300, status:'ok' },
+      { layer:'muster', lat:-6.9170, lng:107.3718, id:'MP-5', loc:'Parkir Truk',       cap:80,  status:'ok' },
+    ],
+
+    /* ── EMERGENCY ROUTES ─────────────────────────────────────── */
+    ROUTES: [
+      {
+        id:'R-A', name:'Route A — Produksi ke Gate Utama', color:'#39ff14',
+        coords:[[-6.9172,107.3698],[-6.9170,107.3696],[-6.9168,107.3693],[-6.9164,107.3690]]
+      },
+      {
+        id:'R-B', name:'Route B — Warehouse ke Pos Satpam', color:'#00b4ff',
+        coords:[[-6.9168,107.3703],[-6.9166,107.3700],[-6.9165,107.3697],[-6.9163,107.3694]]
+      },
+      {
+        id:'R-C', name:'Route C — Office ke Area Kantin', color:'#ffb300',
+        coords:[[-6.9165,107.3697],[-6.9168,107.3702],[-6.9172,107.3707],[-6.9174,107.3712]]
+      },
+      {
+        id:'R-D', name:'Route D — Utility ke Muster P4', color:'#b76cff',
+        coords:[[-6.9180,107.3700],[-6.9184,107.3703],[-6.9188,107.3702],[-6.9192,107.3702]]
+      },
+    ],
+
+    /* ── ICON FACTORY ─────────────────────────────────────────── */
+    _icon(color, symbol, size=18) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 40">
+        <defs><filter id="sh"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="${color}" flood-opacity="0.5"/></filter></defs>
+        <path d="M16 0C7.16 0 0 7.16 0 16c0 12 16 24 16 24S32 28 32 16C32 7.16 24.84 0 16 0z"
+          fill="${color}" fill-opacity="0.9" filter="url(#sh)"/>
+        <text x="16" y="20" text-anchor="middle" dominant-baseline="central"
+          font-family="Arial" font-size="${size}" fill="white">${symbol}</text>
+      </svg>`;
+      return L.divIcon({
+        html: svg,
+        className: '',
+        iconSize:   [32,40],
+        iconAnchor: [16,40],
+        popupAnchor:[0,-38],
+      });
+    },
+
+    /* ── POPUP HTML ───────────────────────────────────────────── */
+    _popupAPAR(a) {
+      const sc = a.status==='ok'?'lf-ok':a.status==='expired'?'lf-exp':'lf-warn';
+      const sl = a.status==='ok'?'NORMAL':a.status==='expired'?'EXPIRED':'WARNING';
+      return `<div class="lf-popup-title">🧯 ${a.id}</div>
+        <div class="lf-popup-row">Lokasi: <span>${a.loc}</span></div>
+        <div class="lf-popup-row">Tipe: <span>${a.type}</span></div>
+        <div class="lf-popup-row">Merk: <span>${a.brand}</span></div>
+        <span class="lf-badge ${sc}">${sl}</span>`;
+    },
+    _popupHydrant(h) {
+      const sc = h.status==='ok'?'lf-ok':'lf-warn';
+      return `<div class="lf-popup-title">💧 ${h.id}</div>
+        <div class="lf-popup-row">Lokasi: <span>${h.loc}</span></div>
+        <div class="lf-popup-row">Tekanan: <span>${h.psi} psi</span></div>
+        <span class="lf-badge ${sc}">${h.psi<70?'WARNING':'NORMAL'}</span>`;
+    },
+    _popupChem(c) {
+      const sc = c.status==='ok'?'lf-ok':'lf-warn';
+      return `<div class="lf-popup-title">⚗️ ${c.id}</div>
+        <div class="lf-popup-row">Lokasi: <span>${c.loc}</span></div>
+        <div class="lf-popup-row">Isi: <span>${c.chemicals}</span></div>
+        <span class="lf-badge ${sc}">${c.status.toUpperCase()}</span>`;
+    },
+    _popupMuster(m) {
+      return `<div class="lf-popup-title">🟢 ${m.id}</div>
+        <div class="lf-popup-row">Lokasi: <span>${m.loc}</span></div>
+        <div class="lf-popup-row">Kapasitas: <span>${m.cap} orang</span></div>
+        <span class="lf-badge lf-ok">AKTIF</span>`;
+    },
+
+    /* ── MAIN INIT ────────────────────────────────────────────── */
+    init() {
+      // Inisialisasi hanya sekali
+      if (!this._map) {
+        this._map = L.map('leaflet-map', {
+          center:       [this.CENTER_LAT, this.CENTER_LNG],
+          zoom:         this.ZOOM,
+          zoomControl:  false,
+          attributionControl: true,
+        });
+
+        // Zoom control pojok kiri bawah
+        L.control.zoom({ position:'bottomleft' }).addTo(this._map);
+
+        // Tile layer OpenStreetMap — GRATIS
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          maxZoom: 20,
+        }).addTo(this._map);
+
+        // Buat layer groups
+        this._layers = {
+          apar:     L.layerGroup().addTo(this._map),
+          hydrant:  L.layerGroup().addTo(this._map),
+          chemical: L.layerGroup().addTo(this._map),
+          muster:   L.layerGroup().addTo(this._map),
+          route:    L.layerGroup().addTo(this._map),
+        };
+
+        this._addMarkers();
+        this._addRoutes();
+      }
+
+      // Paksa ukuran ulang (karena div mungkin baru visible)
+      setTimeout(() => {
+        this._map.invalidateSize();
+        this._map.setView([this.CENTER_LAT, this.CENTER_LNG], this.ZOOM);
+      }, 200);
+
+      this._renderSidePanels();
+    },
+
+    /* ── TAMBAH SEMUA MARKER ─────────────────────────────────── */
+    _addMarkers() {
+      const iconMap = {
+        apar:     { sym:'🧯', color:'#ff3860' },
+        hydrant:  { sym:'💧', color:'#00b4ff' },
+        chemical: { sym:'⚗️', color:'#b76cff' },
+        muster:   { sym:'🟢', color:'#39ff14' },
+      };
+
+      this.ASSETS.forEach(a => {
+        if (!this._layers[a.layer]) return;
+        const ic = iconMap[a.layer];
+        const icon = this._icon(ic.color, ic.sym);
+
+        let popupHtml = '';
+        if (a.layer==='apar')     popupHtml = this._popupAPAR(a);
+        if (a.layer==='hydrant')  popupHtml = this._popupHydrant(a);
+        if (a.layer==='chemical') popupHtml = this._popupChem(a);
+        if (a.layer==='muster')   popupHtml = this._popupMuster(a);
+
+        L.marker([a.lat, a.lng], { icon })
+          .bindPopup(popupHtml, { maxWidth:240, minWidth:180 })
+          .addTo(this._layers[a.layer]);
+      });
+    },
+
+    /* ── TAMBAH RUTE DARURAT ─────────────────────────────────── */
+    _addRoutes() {
+      this.ROUTES.forEach(r => {
+        L.polyline(r.coords, {
+          color:     r.color,
+          weight:    4,
+          opacity:   0.85,
+          dashArray: '10,6',
+          lineCap:   'round',
+        })
+        .bindPopup(`<div class="lf-popup-title">🚨 ${r.id}</div><div class="lf-popup-row">${r.name}</div>`)
+        .addTo(this._layers.route);
+
+        // Panah arah di akhir rute
+        const last = r.coords[r.coords.length-1];
+        const prev = r.coords[r.coords.length-2];
+        L.marker(last, {
+          icon: L.divIcon({
+            html: `<div style="color:${r.color};font-size:18px;transform:rotate(${Math.atan2(last[0]-prev[0],last[1]-prev[1])*180/Math.PI}deg);">➤</div>`,
+            className:'', iconSize:[20,20], iconAnchor:[10,10],
+          })
+        }).addTo(this._layers.route);
+      });
+    },
+
+    /* ── FILTER LAYER ────────────────────────────────────────── */
+    showLayer(name, btn) {
+      // Update button styling
+      document.querySelectorAll('#map-layer-btns .btn').forEach(b=>{
+        b.className=b.className.replace('btn-primary','btn-secondary');
+      });
+      if(btn){ btn.className=btn.className.replace('btn-secondary','btn-primary'); }
+
+      this._active = name;
+      const all = Object.keys(this._layers);
+
+      all.forEach(key => {
+        const lg = this._layers[key];
+        if (name==='all' || name===key) {
+          if (!this._map.hasLayer(lg)) this._map.addLayer(lg);
+        } else {
+          if (this._map.hasLayer(lg)) this._map.removeLayer(lg);
+        }
+      });
+    },
+
+    /* ── LOKASI PENGGUNA ─────────────────────────────────────── */
+    locate() {
+      if (!this._map) return;
+      this._map.locate({ setView:true, maxZoom:16 });
+      this._map.once('locationfound', e => {
+        L.circleMarker(e.latlng, {
+          radius:10, color:'#00b4ff', fillColor:'#00b4ff',
+          fillOpacity:.3, weight:2,
+        }).addPopup('<div class="lf-popup-title">📍 Lokasi Anda</div>').addTo(this._map).openPopup();
+        showToast('Lokasi Anda ditemukan','success');
+      });
+      this._map.once('locationerror', () => {
+        showToast('Tidak bisa mendapatkan lokasi. Izinkan akses lokasi di browser.','warning');
+      });
+    },
+
+    /* ── RESET VIEW ──────────────────────────────────────────── */
+    resetView() {
+      if (!this._map) return;
+      this._map.setView([this.CENTER_LAT, this.CENTER_LNG], this.ZOOM);
+    },
+
+    /* ── SIDE PANELS ─────────────────────────────────────────── */
+    _renderSidePanels() {
+      // Asset Summary
+      const assetData=[
+        {name:'APAR',         count:this.ASSETS.filter(a=>a.layer==='apar').length,     color:'#ff3860',icon:'fas fa-fire-extinguisher'},
+        {name:'Hydrant',      count:this.ASSETS.filter(a=>a.layer==='hydrant').length,   color:'#00b4ff',icon:'fas fa-tint'},
+        {name:'B3 Storage',   count:this.ASSETS.filter(a=>a.layer==='chemical').length,  color:'#b76cff',icon:'fas fa-flask'},
+        {name:'Muster Point', count:this.ASSETS.filter(a=>a.layer==='muster').length,    color:'#39ff14',icon:'fas fa-people-arrows'},
+        {name:'Emergency Route',count:this.ROUTES.length,                                color:'#ffb300',icon:'fas fa-route'},
+      ];
+      const ma=_('map-assets');
+      if(ma) ma.innerHTML=assetData.map(a=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-dim);">
+        <i class="${a.icon}" style="color:${a.color};font-size:15px;width:18px;text-align:center;"></i>
+        <span style="flex:1;font-size:12px;">${a.name}</span>
+        <span style="font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:${a.color};">${a.count}</span>
+      </div>`).join('');
+
+      // Emergency Routes
+      const mr=_('map-routes');
+      if(mr) mr.innerHTML=this.ROUTES.map(r=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border-dim);">
+        <span style="color:${r.color};font-family:'JetBrains Mono',monospace;font-size:10px;background:rgba(255,255,255,.06);padding:2px 7px;border-radius:4px;">${r.id}</span>
+        <span style="font-size:11px;color:var(--text-secondary);flex:1;">${r.name.split('— ')[1]||r.name}</span>
+      </div>`).join('');
+
+      // Zone Status
+      const zones=[
+        {n:'Produksi A',  s:'normal',  p:85},
+        {n:'Warehouse B', s:'warning', p:32},
+        {n:'Office',      s:'normal',  p:120},
+        {n:'Utility Area',s:'normal',  p:15},
+        {n:'Area Kantin', s:'normal',  p:65},
+      ];
+      const mz=_('map-zones');
+      if(mz) mz.innerHTML=zones.map(z=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border-dim);">
+        <div style="width:7px;height:7px;border-radius:50%;background:${z.s==='normal'?'var(--neon-green)':'var(--amber)'};box-shadow:0 0 5px ${z.s==='normal'?'var(--neon-green)':'var(--amber)'};"></div>
+        <span style="flex:1;font-size:12px;">${z.n}</span>
+        <span style="font-size:10px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;">${z.p} orang</span>
+      </div>`).join('');
+    }
+  };
+
+  /* ──────────────────────────────────────────
+     EMERGENCY
+  ────────────────────────────────────────── */
+  const emergency = {
+    init() {
+      const em=_('em-muster');
+      if(em) em.innerHTML=['MP-1: Lapangan Parkir','MP-2: Area Kantin','MP-3: Gate Barat','MP-4: Lapangan Olahraga','MP-5: Parkir Truk','MP-6: Area Masjid'].map(m=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border-dim);font-size:12px;"><i class="fas fa-map-pin" style="color:var(--red);font-size:11px;"></i>${m}</div>`).join('');
+      const ec=_('em-contacts');
+      if(ec) ec.innerHTML=[{n:'Emergency Coordinator',t:'Budi Santoso',p:'0812-3456-7890'},{n:'Medical Officer',t:'dr. Sari',p:'0813-9876-5432'},{n:'Security Chief',t:'Pak Anton',p:'0811-2233-4455'},{n:'Fire Team Leader',t:'Fajar N.',p:'0822-1122-3344'}].map(c=>`<div style="padding:8px 0;border-bottom:1px solid var(--border-dim);"><div style="font-size:10px;color:var(--text-muted);">${c.n}</div><div style="font-size:12px;font-weight:600;">${c.t}</div><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--neon-blue);">${c.p}</div></div>`).join('');
+      const et=_('em-team');
+      if(et) et.innerHTML=[{n:'Fire Response Team',s:'Standby',ok:true},{n:'Medical Team',s:'On Duty',ok:true},{n:'Security Team',s:'Standby',ok:true},{n:'Evacuation Team',s:'Standby',ok:true}].map(t=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border-dim);"><div style="width:7px;height:7px;border-radius:50%;background:${t.ok?'var(--neon-green)':'var(--amber)'};box-shadow:0 0 5px ${t.ok?'var(--neon-green)':'var(--amber)'};"></div><span style="flex:1;font-size:12px;">${t.n}</span><span style="font-size:10px;color:${t.ok?'var(--neon-green)':'var(--amber)'};">${t.s}</span></div>`).join('');
+    },
+    activate() {
+      if(!confirm('PERINGATAN: Ini akan mengaktifkan prosedur darurat! Yakin?')) return;
+      document.body.style.outline='4px solid var(--red)';
+      showToast('🚨 EMERGENCY ACTIVATED! Semua personel menuju muster point!','error',8000);
+      setTimeout(()=>document.body.style.outline='',8000);
+    }
+  };
+
+  /* ──────────────────────────────────────────
+     REPORTS
+  ────────────────────────────────────────── */
+  const reports = {
+    gen() {
+      const t=_('rpt-type')?.value||'Report';
+      showToast(`Generating: ${t}...`,'info');
+      setTimeout(()=>showToast('Report siap! Download dimulai...','success'),2000);
+    }
+  };
+
+  /* ──────────────────────────────────────────
+     SETTINGS
+  ────────────────────────────────────────── */
+  const settings = {
+    init() {
+      const d=_('disp-settings');
+      if(d) d.innerHTML=[
+        settingRow('Dark Mode','Industrial dark theme',true,"(v)=>App.showToast(v?'Dark mode aktif':'Light mode aktif','info')"),
+        settingRow('Compact Sidebar','Selalu collapsed',false,"(v)=>{if(v)_('sidebar').classList.add('collapsed');else _('sidebar').classList.remove('collapsed');}".replace('_','document.getElementById')),
+        settingRow('Smooth Animations','CSS transitions & effects',true,"()=>{}"),
+        settingRow('Grid Background','Subtle grid pattern',true,"()=>{}"),
+      ].join('');
+      const n=_('notif-settings');
+      if(n) n.innerHTML=[
+        settingRow('Critical Alerts','Sound + visual alarm',true,"()=>{}"),
+        settingRow('Push Notifications','Browser notifications',true,"()=>{}"),
+        settingRow('Email Digest','Daily summary email',false,"()=>{}"),
+        settingRow('Auto-refresh','Data refresh every 30s',true,"()=>{}"),
+      ].join('');
+      const si=_('sys-info');
+      if(si) si.innerHTML=[
+        ['Version','ISOMS v2.0.0'],['Build Date','2025-01-15'],
+        ['Database','Google Sheets (pending config)'],
+        ['GAS API',CFG.GAS_URL?'Connected':'Not configured'],
+        ['Maps Engine','Leaflet.js + OpenStreetMap (gratis)'],
+        ['Browser',navigator.userAgent.includes('Chrome')?'Google Chrome':'Other'],
+        ['Screen',`${window.innerWidth}×${window.innerHeight}`],
+        ['Session',S.user?'Active':'—'],
+      ].map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border-dim);font-size:12px;">
+        <span style="color:var(--text-secondary);">${l}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:${v.includes('Not')||v==='—'?'var(--red)':'var(--text-primary)'};">${v}</span>
+      </div>`).join('');
+    }
+  };
+
+  /* ──────────────────────────────────────────
+     UI HELPERS
+  ────────────────────────────────────────── */
+  const ui = {
+    fullscreen() {
+      if(!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(()=>{}); }
+      else document.exitFullscreen();
+    },
+    toggleDD() {
+      S.ddOpen=!S.ddOpen;
+      _('user-dd').classList.toggle('open',S.ddOpen);
+    },
+    closeDD() { S.ddOpen=false; _('user-dd').classList.remove('open'); }
+  };
+
+  /* ──────────────────────────────────────────
+     SESSION MANAGER
+  ────────────────────────────────────────── */
+  function _sessionManager() {
+    const reset=()=>{
+      clearTimeout(S.sessionTimer);
+      S.sessionTimer=setTimeout(()=>{ if(S.user){ showToast('Sesi berakhir karena tidak aktif. Logout...','warning',5000); setTimeout(()=>auth.logout(),5000); }},CFG.TIMEOUT_MS);
+    };
+    document.addEventListener('mousemove',reset);
+    document.addEventListener('keydown',reset);
+    reset();
+  }
+
+  /* ──────────────────────────────────────────
+     KEYBOARD SHORTCUTS
+  ────────────────────────────────────────── */
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey||e.ctrlKey) && e.key==='k') { e.preventDefault(); if(S.user) search.open(); }
+    if (e.key==='Escape') {
+      if (S.searchOpen) search.close();
+      if (S.notifOpen)  { S.notifOpen=false; _('notif-panel').classList.remove('open'); }
+      if (S.ddOpen)     ui.closeDD();
+    }
+  });
+
+  document.addEventListener('click', e => {
+    const btn=_('btn-user'), dd=_('user-dd');
+    if (btn && dd && !btn.contains(e.target) && !dd.contains(e.target)) ui.closeDD();
+  });
+
+  /* ──────────────────────────────────────────
+     API MODULE — Google Apps Script calls
+  ────────────────────────────────────────── */
+  const api = {
+    async call(action, payload={}) {
+      if (!CFG.GAS_URL) { console.warn('GAS URL not configured'); return null; }
+      try {
+        const r = await fetch(CFG.GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action, ...payload, token: _getToken() }),
+        });
+        return await r.json();
+      } catch(e) { console.error('API Error:', e); return null; }
+    },
+    async getDashboard()    { return this.call('getDashboard'); },
+    async getNotifications(){ return this.call('getNotifications'); },
+    async postIncident(d)   { return this.call('postIncident', d); },
+    async getAPAR()         { return this.call('getAPAR'); },
+    async getUserList()     { return this.call('getUsers'); },
+    async login(e,p)        { return this.call('login',{email:e,password:p}); },
+  };
+
+  function _getToken() { return btoa(S.user?.email||''); }
+
+  /* ──────────────────────────────────────────
+     INIT
+  ────────────────────────────────────────── */
+  function _init() {
+    notif.init();
+    // Load saved URLs dari localStorage ke DB.apps
+    const _savedUrls=_loadUrls();
+    DB.apps.forEach(a=>{ if(_savedUrls[a.id]) a.url=_savedUrls[a.id]; });
+    // Load GAS URL jika ada
+    const _savedGas=localStorage.getItem('isoms_gas_url');
+    if(_savedGas) CFG.GAS_URL=_savedGas;
+    _startClock();
+    _startLive();
+    _sessionManager();
+    launcher.init();
+    charts.initDashboard();
+    dashboard.render();
+  }
+
+  /* ── LOADING SEQUENCE ── */
+  const msgs = ['Initializing modules...','Loading security layer...','Connecting to database...','Loading app registry...','Starting monitoring...','System ready.'];
+  let mi=0;
+  const mi2 = setInterval(()=>{ const s=_('ls-status'); if(s&&mi<msgs.length) s.textContent=msgs[mi++]; },370);
+  setTimeout(()=>{
+    clearInterval(mi2);
+    _('loading-screen').classList.add('fade-out');
+    setTimeout(()=>{ _('loading-screen').style.display='none'; },600);
+  }, 2300);
+
+  /* ── PUBLIC API ── */
+  return { auth, nav, sidebar, dashboard, launcher, charts, notif, tables, admin, search, ai, maps, emergency, reports, settings, ui, api, showToast, S, DB, CFG };
+
+})();
+</script>
+
+</body>
+</html>
